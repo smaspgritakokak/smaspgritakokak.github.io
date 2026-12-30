@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" class="theme-educore scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Portal resmi layanan digital SMA PGRI Takokak dengan Sub-Layanan Fullscreen dan Admin SPA terintegrasi berbasis DB EduCore.">
+
+  <!-- PENGATURAN API (Ganti portal-pin setelah merotasi PIN dengan generatePortalPin() di GAS) -->
+  <meta name="portal-api" content="https://script.google.com/macros/s/AKfycbxzWWswYQcaE_eX64OMO0cc7Exe1mvRmS1biIaDrBUOsKYzfNjtQV-znoR6ry1AA5MYow/exec">
+  <meta name="portal-pin" content="3adc053fae5757040f05c2635f7b089053ee8327">
+  <meta name="portal-jsonp-fallback" content="false">
+
+  <title>Portal Sekolah - SMA PGRI Takokak | DB EduCore</title>
+
+  <!-- Sinkron CSS Anti-Flicker sesuai standar DB EduCore -->
+  <style>[hidden] { display: none !important; } [v-cloak] { display: none !important; }</style>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link id="dynamicFavicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230369a1'/%3E%3Cstop offset='100%25' stop-color='%230c4a6e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 26 32 15l20 11-20 11L12 26Zm7 8v11c7 5 19 5 26 0V34l-13 7-13-7Z' fill='white'/%3E%3C/svg%3E">
+
+  <!-- Theme detection -->
+  <script>
+    (() => {
+      'use strict';
+      try {
+        const saved = localStorage.getItem('school-portal-theme');
+        const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+      } catch (_) {}
+    })();
+  </script>
+
+  <!-- Tailwind CSS v3.4.17 CDN & Konfigurasi Standar DB EduCore -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', 'html[data-theme="dark"]'],
+      theme: {
+        extend: {
+          colors: {
+            edu: Object.assign(
+              Object.fromEntries(
+                [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map(function (n) {
+                  return [n, 'rgb(var(--edu-' + n + '-rgb) / <alpha-value>)'];
+                })
+              ),
+              { 950: 'rgb(var(--edu-950-rgb) / <alpha-value>)' }
+            ),
+            primary: {
+              DEFAULT: 'rgb(var(--primary-rgb) / <alpha-value>)',
+              dark: 'rgb(var(--primary-dark-rgb) / <alpha-value>)'
+            },
+            accent: '#f59e0b',
+            success: { DEFAULT: '#10b981', ink: 'var(--success-ink)' },
+            warning: { DEFAULT: '#f59e0b', ink: 'var(--warning-ink)' },
+            danger:  { DEFAULT: 'var(--danger)', ink: 'var(--danger-ink)' },
+            surface: 'var(--bg-page)',
+            card: 'var(--bg-card)',
+            line: 'var(--border-color)',
+            ink: { DEFAULT: 'var(--text)', 2: 'var(--text-2)', muted: 'var(--text-muted)' }
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          },
+          fontSize: {
+            label:   ['0.6875rem', { lineHeight: '1rem' }],
+            caption: ['0.75rem',   { lineHeight: '1.125rem' }],
+            body:    ['0.8125rem', { lineHeight: '1.35rem' }],
+            lead:    ['0.9375rem', { lineHeight: '1.5rem' }],
+            h3:      ['1.0625rem', { lineHeight: '1.5rem' }],
+            h2:      ['1.25rem',   { lineHeight: '1.65rem' }],
+            h1:      ['1.375rem',  { lineHeight: '1.75rem' }]
+          },
+          borderRadius: {
+            'edu-sm': '10px',
+            'edu-md': '14px',
+            'edu-lg': '18px',
+            'edu-xl': '22px'
+          },
+          boxShadow: {
+            '2xs': '0 1px 2px 0 rgb(15 23 42 / 0.04)',
+            'soft': '0 2px 8px -2px rgb(15 23 42 / 0.06), 0 1px 3px -1px rgb(15 23 42 / 0.04)',
+            card: '0 10px 30px -10px rgb(15 23 42 / 0.07), 0 2px 8px -2px rgb(15 23 42 / 0.04)',
+            hero: '0 24px 48px -12px var(--primary-glow), 0 4px 16px -4px rgb(15 23 42 / 0.06)',
+            focus: '0 0 0 3px var(--primary-soft)'
+          },
+          backgroundImage: {
+            tri: 'linear-gradient(90deg, var(--primary), #0ea5e9, #10b981)',
+            brand: 'linear-gradient(135deg, var(--primary), var(--primary-dark))'
+          },
+          maxWidth: { portal: '540px' },
+          height: { dvh: '100dvh' },
+          keyframes: {
+            'spin-rev': { to: { transform: 'rotate(-360deg)' } },
+            'dot-jump': { '0%,80%,100%': { transform: 'translateY(0)', opacity: '.45' }, '40%': { transform: 'translateY(-5px)', opacity: '1' } },
+            shimmer: { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'translateX(100%)' } },
+            orb: { '0%,100%': { transform: 'translate3d(0,0,0)' }, '50%': { transform: 'translate3d(0,-14px,0)' } },
+            fadeIn: { '0%': { opacity: '0', transform: 'translateY(4px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } }
+          },
+          animation: {
+            'spin-slow': 'spin 3.2s linear infinite',
+            'spin-rev': 'spin-rev 2.4s linear infinite',
+            'dot-jump': 'dot-jump 1.1s ease-in-out infinite',
+            shimmer: 'shimmer 1.6s ease-in-out infinite',
+            orb: 'orb 16s ease-in-out infinite',
+            fadeIn: 'fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lapisan Dasar & Komponen DB EduCore (Clean & Modern Tailwind Edition) -->
+  <style type="text/tailwindcss">
+    @layer base {
+      [hidden] { display: none !important; }
+
+      :root, html.theme-educore, html.theme-ocean {
+        --edu-50-rgb: 240 249 255;  --edu-100-rgb: 224 242 254; --edu-200-rgb: 186 230 253;
+        --edu-300-rgb: 125 211 252; --edu-400-rgb: 56 189 248;  --edu-500-rgb: 14 165 233;
+        --edu-600-rgb: 2 132 199;   --edu-700-rgb: 3 105 161;   --edu-800-rgb: 7 89 133;
+        --edu-900-rgb: 12 74 110;   --edu-950-rgb: 8 47 73;
+
+        --primary-rgb: 3 105 161;      --primary-dark-rgb: 12 74 110;
+        --primary: #0369a1;            --primary-dark: #0c4a6e;
+        --primary-soft: rgb(3 105 161 / .16);
+        --primary-glow: rgb(3 105 161 / .12);
+
+        --bg-page: #f8fafc;
+        --bg-card: rgba(255, 255, 255, .96);
+        --border-color: rgb(226 232 240 / .95);
+        --text: #0f172a; --text-2: #334155; --text-muted: #64748b;
+        --danger: #e11d48; --danger-ink: #be123c;
+        --warning-ink: #b45309; --success-ink: #047857;
+        color-scheme: light;
+      }
+
+      html.theme-emerald {
+        --edu-50-rgb: 236 253 245;  --edu-100-rgb: 209 250 229; --edu-200-rgb: 167 243 208;
+        --edu-300-rgb: 110 231 183; --edu-400-rgb: 52 211 153;  --edu-500-rgb: 16 185 129;
+        --edu-600-rgb: 5 150 105;   --edu-700-rgb: 4 120 87;    --edu-800-rgb: 6 95 70;
+        --edu-900-rgb: 6 78 59;     --edu-950-rgb: 2 44 34;
+        --primary-rgb: 4 120 87;    --primary-dark-rgb: 6 95 70;
+        --primary: #047857;         --primary-dark: #065f46;
+        --primary-soft: rgb(16 185 129 / .18);
+        --primary-glow: rgb(16 185 129 / .14);
+      }
+
+      html.theme-royal {
+        --edu-50-rgb: 238 242 255;  --edu-100-rgb: 224 231 255; --edu-200-rgb: 199 210 254;
+        --edu-300-rgb: 165 180 252; --edu-400-rgb: 129 140 248; --edu-500-rgb: 99 102 241;
+        --edu-600-rgb: 79 70 229;   --edu-700-rgb: 67 56 202;   --edu-800-rgb: 55 48 163;
+        --edu-900-rgb: 49 46 129;   --edu-950-rgb: 30 27 75;
+        --primary-rgb: 67 56 202;   --primary-dark-rgb: 55 48 163;
+        --primary: #4338ca;         --primary-dark: #3730a3;
+        --primary-soft: rgb(79 70 229 / .18);
+        --primary-glow: rgb(79 70 229 / .14);
+      }
+
+      html[data-theme="dark"] {
+        --primary-rgb: 56 189 248;     --primary-dark-rgb: 2 132 199;
+        --primary: #38bdf8;            --primary-dark: #0284c7;
+        --primary-soft: rgb(56 189 248 / .24);
+        --primary-glow: rgb(56 189 248 / .16);
+
+        --bg-page: #090d16;
+        --bg-card: rgba(15, 23, 42, .92);
+        --border-color: rgb(51 65 85 / .65);
+        --text: #f8fafc; --text-2: #cbd5e1; --text-muted: #94a3b8;
+        --danger: #f43f5e; --danger-ink: #fb7185;
+        --warning-ink: #fbbf24; --success-ink: #34d399;
+        color-scheme: dark;
+      }
+
+      html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+      body { @apply bg-surface font-sans text-body text-ink antialiased min-h-dvh; }
+      body.lock-scroll { overflow: hidden !important; }
+      h1, h2, h3, h4 { @apply font-display tracking-tight; }
+      :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+        @apply outline-none shadow-focus;
+      }
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { @apply rounded-full bg-slate-300/80 dark:bg-slate-700; }
+    }
+
+    @layer components {
+      /* Kartu bersih modern (.educore-card) tanpa pita pelangi berulang */
+      .educore-card {
+        @apply relative overflow-hidden rounded-edu-lg border border-line bg-card shadow-card
+               backdrop-blur-xl transition-all duration-200;
+      }
+
+      /* Kartu hero dengan aksen garis tri-warna di bagian atas (khusus Profil Hero, Login, & Loader) */
+      .educore-card-hero {
+        @apply relative overflow-hidden rounded-edu-xl border border-line bg-card shadow-hero
+               backdrop-blur-xl transition-all duration-200;
+      }
+      .educore-card-hero::after {
+        content: "";
+        @apply absolute inset-x-0 top-0 h-1 bg-tri pointer-events-none;
+      }
+
+      .status-pill {
+        @apply inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1 font-mono text-[11px] font-semibold text-ink-2 shadow-2xs;
+      }
+      .status-pill .dot {
+        @apply h-2 w-2 rounded-full bg-success shrink-0;
+      }
+      .status-pill[data-state="loading"] .dot,
+      .status-pill[data-state="cache"] .dot {
+        @apply bg-warning;
+      }
+      .status-pill[data-state="error"] .dot {
+        @apply bg-danger;
+      }
+
+      .badge {
+        @apply inline-flex items-center gap-1 rounded-md bg-edu-50 border border-edu-200/70 px-2 py-0.5 font-mono text-[10px] font-bold text-primary;
+      }
+      html[data-theme="dark"] .badge {
+        @apply bg-edu-950/80 border-edu-800/60 text-edu-300;
+      }
+
+      .icon-btn {
+        @apply inline-grid h-8 w-8 place-items-center rounded-xl border border-line bg-card text-ink-2 shadow-2xs
+               transition hover:border-primary/40 hover:text-primary active:scale-95 shrink-0;
+      }
+      .icon-btn svg { @apply h-4 w-4; }
+      .icon-btn .sun-icon,
+      html[data-theme="dark"] .icon-btn .moon-icon { display: none; }
+      html[data-theme="dark"] .icon-btn .sun-icon { display: block; }
+      .icon-btn .moon-icon { display: block; }
+
+      .btn-primary {
+        @apply inline-flex h-8 sm:h-9 items-center justify-center gap-1.5 rounded-edu-sm bg-brand px-3.5 text-xs font-semibold text-white shadow-2xs
+               transition hover:brightness-110 active:scale-[.99] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap;
+      }
+      .btn-secondary {
+        @apply inline-flex h-8 sm:h-9 items-center justify-center gap-1.5 rounded-edu-sm border border-line bg-card px-3 text-xs font-semibold text-ink-2 shadow-2xs
+               transition hover:border-primary/40 hover:text-primary hover:bg-slate-50/70 dark:hover:bg-slate-800/70 active:scale-[.99] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap;
+      }
+      .btn-danger {
+        @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-edu-sm bg-rose-500/10 border border-rose-500/20 px-3 text-xs font-semibold text-danger-ink
+               transition hover:bg-danger hover:text-white active:scale-[.99] disabled:opacity-50 whitespace-nowrap;
+      }
+
+      .sublink-chip {
+        @apply inline-flex h-8 items-center justify-between gap-1.5 rounded-xl border border-line bg-slate-50/90 dark:bg-slate-800/80 px-3 text-xs font-semibold text-ink-2 shadow-2xs
+               transition hover:border-primary/40 hover:text-primary hover:bg-white dark:hover:bg-slate-800 active:scale-95 whitespace-nowrap;
+      }
+      .sublink-chip svg { @apply h-3.5 w-3.5 opacity-70 shrink-0; }
+
+      .glass-nav { @apply border-b border-line bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl; }
+      .fs-tabs   { @apply flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden; }
+
+      /* Kontrol Filter & Input Modal Standar DB EduCore */
+      .edu-filter-input {
+        @apply h-9 w-full pl-9 pr-8 text-xs border border-slate-200/90 dark:border-slate-700 rounded-edu-sm bg-card text-ink shadow-2xs
+               placeholder:text-slate-400 hover:border-slate-300 focus:border-primary focus:shadow-focus focus:outline-none transition;
+      }
+      .edu-modal-label    { @apply block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1; }
+      .edu-modal-input    { @apply w-full h-9 px-3 rounded-edu-sm border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-ink placeholder:text-slate-400 hover:border-slate-300 focus:border-primary focus:shadow-focus focus:outline-none transition read-only:bg-slate-50 read-only:text-slate-500; }
+      .edu-modal-select   { @apply w-full h-9 px-3 rounded-edu-sm border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-ink hover:border-slate-300 focus:border-primary focus:shadow-focus focus:outline-none transition; }
+      .edu-modal-textarea { @apply w-full p-3 rounded-edu-sm border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-ink placeholder:text-slate-400 hover:border-slate-300 focus:border-primary focus:shadow-focus focus:outline-none transition; }
+
+      /* Komponen Dinamis Portal (Dirender oleh Script JS) */
+      .announcement-card {
+        @apply relative overflow-hidden rounded-edu-lg border border-line bg-card shadow-card backdrop-blur-xl transition-all duration-200 block w-full text-left p-3.5 mb-2.5 border-l-4 border-l-accent hover:border-primary/40 hover:border-l-primary cursor-pointer;
+      }
+      .announcement-card .label {
+        @apply inline-flex items-center rounded-md bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-warning-ink mb-1;
+      }
+      .announcement-card .title {
+        @apply font-display font-bold text-xs sm:text-sm text-ink;
+      }
+      .announcement-card .desc {
+        @apply text-xs text-ink-muted mt-0.5 leading-relaxed;
+      }
+
+      .link-grid {
+        @apply flex flex-col gap-2.5;
+      }
+      .link-group {
+        @apply relative overflow-hidden rounded-edu-lg border border-line bg-card shadow-card backdrop-blur-xl transition-all duration-200 flex flex-col;
+      }
+      .link-group.is-interactive {
+        @apply hover:border-primary/40 hover:-translate-y-0.5;
+      }
+      .link-card {
+        @apply flex items-center gap-3 p-3.5 w-full text-left transition hover:bg-slate-50/70 dark:hover:bg-slate-800/50 cursor-pointer;
+      }
+      .link-card.is-static-header {
+        @apply cursor-default hover:bg-transparent pb-2.5;
+      }
+      .link-card .link-icon {
+        @apply h-10 w-10 rounded-xl bg-edu-50 dark:bg-edu-950/70 border border-edu-200/60 dark:border-edu-800/60 text-primary grid place-items-center shrink-0 transition;
+      }
+      .link-group.is-interactive .link-card:hover .link-icon {
+        @apply bg-brand text-white border-transparent shadow-2xs;
+      }
+      .link-card .link-icon svg { @apply h-4 w-4; }
+      .link-card .link-content { @apply flex-1 min-w-0; }
+      .link-card .link-content .link-title {
+        @apply font-display font-bold text-xs sm:text-sm text-ink truncate;
+      }
+      .link-card .link-content .link-desc {
+        @apply text-xs text-ink-muted truncate mt-0.5;
+      }
+      .link-card .link-badge {
+        @apply inline-flex items-center gap-1 rounded-md bg-edu-50 border border-edu-200/70 px-2 py-0.5 font-mono text-[10px] font-bold text-primary shrink-0;
+      }
+      .link-card .link-arrow {
+        @apply text-ink-muted grid place-items-center transition;
+      }
+      .link-group.is-interactive .link-card:hover .link-arrow {
+        @apply text-primary translate-x-0.5;
+      }
+      .link-card .link-arrow svg { @apply h-4 w-4; }
+
+      .sublink-bar {
+        @apply border-t border-line bg-slate-50/60 dark:bg-slate-900/50 px-3.5 py-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2;
+      }
+
+      /* Tab Sub-Layanan di Fullscreen Viewer */
+      .fs-tab-btn {
+        @apply h-7 px-3 rounded-lg border border-line bg-slate-50/80 dark:bg-slate-800/70 text-ink-2 text-xs font-semibold whitespace-nowrap transition hover:border-primary/40 hover:text-primary;
+      }
+      .fs-tab-btn[aria-selected="true"] {
+        @apply bg-brand text-white border-transparent shadow-2xs;
+      }
+
+      /* Navigasi & Baris Data di dalam Panel Admin SPA */
+      .admin-tab-btn {
+        @apply h-8 px-3 rounded-edu-sm text-xs font-semibold text-ink-2 transition hover:text-primary hover:bg-slate-100/80 dark:hover:bg-slate-800/70 whitespace-nowrap;
+      }
+      .admin-tab-btn[aria-selected="true"] {
+        @apply bg-brand text-white shadow-2xs;
+      }
+      .admin-row {
+        @apply flex items-center justify-between gap-3 px-3 py-2.5 rounded-edu-sm border border-line bg-slate-50/60 dark:bg-slate-900/50 hover:border-primary/30 transition;
+      }
+      .admin-row-info { @apply min-w-0 flex-1; }
+      .admin-row-title { @apply font-display font-bold text-xs text-ink truncate; }
+      .admin-row-sub { @apply font-mono text-[11px] text-ink-muted truncate mt-0.5; }
+      .admin-row-actions {
+        @apply inline-flex items-center rounded-edu-sm border border-line bg-white dark:bg-slate-900 p-0.5 shadow-2xs gap-1 shrink-0;
+      }
+      .admin-row-actions .btn-secondary,
+      .admin-row-actions .btn-danger {
+        @apply h-7 px-2.5 text-[11px] border-0 shadow-none;
+      }
+
+      /* Kontak & Sosial Media */
+      .contact-grid {
+        @apply grid grid-cols-3 gap-2.5;
+      }
+      .contact-btn {
+        @apply relative overflow-hidden rounded-edu-lg border border-line bg-card shadow-card backdrop-blur-xl transition-all duration-200 flex flex-col items-center justify-center gap-1.5 py-3 px-2 text-xs font-semibold text-ink-2 hover:border-primary/40 hover:text-primary hover:-translate-y-0.5;
+      }
+      .contact-btn svg { @apply h-4 w-4 text-primary; }
+
+      .social-row {
+        @apply flex flex-wrap justify-center gap-2 mt-3;
+      }
+      .social-link {
+        @apply inline-flex h-8 items-center justify-between gap-1.5 rounded-xl border border-line bg-slate-50/90 dark:bg-slate-800/80 px-3 text-xs font-semibold text-ink-2 shadow-2xs transition hover:border-primary/40 hover:text-primary hover:bg-white dark:hover:bg-slate-800 active:scale-95 whitespace-nowrap;
+      }
+      .social-link svg { @apply h-3.5 w-3.5 text-primary; }
+
+      .empty-state {
+        @apply relative overflow-hidden rounded-edu-lg border border-dashed border-line bg-card shadow-card backdrop-blur-xl transition-all duration-200 p-6 text-center text-xs text-ink-muted;
+      }
+      .skeleton {
+        @apply relative overflow-hidden rounded-edu-lg border border-line shadow-card h-16 animate-pulse bg-slate-100/80 dark:bg-slate-800/50;
+      }
+
+      /* Toast Notification */
+      .toast {
+        @apply fixed bottom-5 left-1/2 z-[13000] -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none
+               rounded-full bg-slate-900 dark:bg-white px-4 py-2 text-xs font-semibold text-white dark:text-slate-900
+               shadow-lg border border-slate-700/50 transition-all duration-300 max-w-[90vw] truncate;
+      }
+      .toast[data-show="true"] {
+        @apply translate-y-0 opacity-100;
+      }
+
+      /* Page Loader Transition */
+      .page-loader {
+        @apply fixed inset-0 z-[12000] grid place-items-center p-5 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md transition-all duration-500;
+      }
+      .page-loader.is-hidden {
+        @apply opacity-0 invisible scale-[1.01] pointer-events-none;
+      }
+    }
+
+    /* Proteksi permukaan cetak (.print-surface) saat Mode Gelap aktif */
+    html[data-theme="dark"] .bg-white:not(.qr-svg-container):not(.print-surface) { background-color: rgba(15, 23, 42, .92) !important; color: var(--text); }
+    html[data-theme="dark"] .text-slate-900:not(.print-surface *),
+    html[data-theme="dark"] .text-slate-800:not(.print-surface *) { color: var(--text) !important; }
+    .print-surface { background-color: #ffffff !important; color: #0f172a !important; }
+  </style>
+</head>
+<body class="selection:bg-primary/15 selection:text-primary">
+  <!-- Latar Radial Halus Standar DB EduCore -->
+  <div aria-hidden="true" class="no-print pointer-events-none fixed inset-0 -z-10
+       bg-[radial-gradient(55rem_35rem_at_15%_-10%,rgb(var(--edu-100-rgb)/.65),transparent),radial-gradient(45rem_30rem_at_95%_0%,rgb(var(--edu-200-rgb)/.25),transparent)]
+       dark:bg-[radial-gradient(55rem_35rem_at_15%_-10%,rgb(var(--edu-900-rgb)/.35),transparent)]"></div>
+
+  <!-- ==================================================
+       1. PAGE START LOADER (.educore-card-hero Ringkas & Modern)
+  ================================================== -->
+  <div id="pageLoader" class="page-loader" role="status" aria-live="polite" aria-hidden="false">
+    <div class="educore-card-hero w-full max-w-[330px] p-6 text-center space-y-4">
+      <div class="inline-flex items-center gap-1.5 rounded-full border border-line bg-slate-50/90 dark:bg-slate-800/80 px-3 py-1 font-mono text-[10px] font-semibold text-ink-2">
+        <span class="h-2 w-2 rounded-full bg-success"></span>
+        <span class="truncate"><span id="loaderSchoolName">SMA PGRI TAKOKAK</span> &bull; NPSN <span id="loaderNpsn" class="tabular-nums">20252048</span></span>
+      </div>
+
+      <div class="relative mx-auto h-16 w-16 grid place-items-center">
+        <div class="absolute inset-0 rounded-2xl border-2 border-primary/20 border-t-primary animate-spin"></div>
+        <div class="h-12 w-12 rounded-xl bg-brand text-white grid place-items-center shadow-soft">
+          <svg class="h-6 w-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M10 25 32 13l22 12-22 12L10 25Z" fill="currentColor" opacity=".96" />
+            <path d="M18 34v12c8 6 20 6 28 0V34l-14 8-14-8Z" fill="currentColor" opacity=".76" />
+            <path d="M53 27v14" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <h2 class="font-display font-bold text-sm text-ink">Memuat Portal Sekolah</h2>
+        <p class="text-xs text-ink-muted min-h-[2rem] flex items-center justify-center" id="pageLoaderSub">
+          Menyiapkan layanan digital untuk Anda...
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <div class="flex-1 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden" aria-hidden="true">
+          <div class="h-full bg-tri rounded-full transition-all duration-200" id="pageLoaderBar" style="width: 7%"></div>
+        </div>
+        <span class="font-mono text-[11px] font-bold text-ink-2 tabular-nums w-8 text-right" id="pageLoaderPercent" aria-hidden="true">7%</span>
+      </div>
+
+      <div class="pt-3 border-t border-line flex items-center justify-center gap-1.5 font-mono text-[10px] font-semibold text-ink-muted">
+        <span>DB EduCore</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       2. FULLSCREEN SUB-LAYANAN IFRAME WORKSPACE (100dvh + Collapsible Floating Dock)
+  ================================================== -->
+  <div id="fullscreenViewer" class="fixed inset-0 z-[9500] bg-surface w-screen h-dvh overflow-hidden" role="dialog" aria-modal="true" aria-label="Tampilan Layanan Layar Penuh" hidden>
+    <!-- Area Iframe 100% Penuh Tanpa Header Bertumpuk -->
+    <div class="relative w-full h-full bg-surface overflow-hidden">
+      <div class="absolute inset-0 z-10 grid place-items-center p-4 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-sm" id="fsLoading">
+        <div class="educore-card-hero w-full max-w-[290px] p-5 text-center space-y-2.5">
+          <div class="mx-auto h-9 w-9 rounded-xl bg-brand text-white grid place-items-center shadow-2xs">
+            <span class="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          </div>
+          <div class="font-display font-bold text-xs sm:text-sm text-ink">Memuat Layanan Digital</div>
+          <div class="text-[11px] text-ink-muted" id="fsLoadingSub">Menyinkronkan tampilan layar penuh...</div>
+        </div>
+      </div>
+      <iframe id="fsIframe" class="w-full h-full border-0 block bg-transparent" title="Konten Layanan Digital Sekolah" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" allow="fullscreen; clipboard-write; camera; geolocation"></iframe>
+    </div>
+
+    <!-- Collapsible Floating Dock: Pojok Kanan Bawah (default) / Kanan Tengah (hindari footer anak) -->
+    <div id="fsDock" data-pos="bottom-right" class="fixed z-[9600] bottom-4 right-4 flex flex-col items-end gap-2 transition-all duration-200 max-w-[calc(100vw-1.5rem)]">
+      <!-- Drop-Up Popover Sub-Layanan & Info Layanan -->
+      <div id="fsPopover" class="educore-card w-72 sm:w-80 p-3.5 space-y-2.5 shadow-hero animate-fadeIn" hidden>
+        <div class="flex items-start justify-between gap-2 border-b border-line pb-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="badge">DB EduCore</span>
+              <span class="font-mono text-[10px] text-ink-muted">Mode Penuh</span>
+            </div>
+            <div class="font-display font-bold text-xs sm:text-sm text-ink truncate mt-1" id="fsTitle">Layanan Sekolah</div>
+            <div class="text-[11px] text-ink-muted truncate" id="fsSubtitle">Mode Layar Penuh</div>
+          </div>
+          <button type="button" id="fsPopoverCloseBtn" class="icon-btn h-7 w-7" aria-label="Tutup menu layanan" title="Tutup">&times;</button>
+        </div>
+        <div id="fsTabsWrap" class="space-y-1.5" hidden>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">Pilih Sub-Layanan</div>
+          <nav class="flex flex-wrap gap-1.5" id="fsTabs" aria-label="Pilihan Sub-Layanan"></nav>
+        </div>
+      </div>
+
+      <!-- Mode Ringkas (Expanded Pill) -->
+      <div id="fsDockPill" class="flex items-center gap-1 rounded-full border border-line bg-white/92 dark:bg-slate-900/92 backdrop-blur-xl p-1 shadow-hero">
+        <button type="button" class="btn-primary h-8 px-3 rounded-full" id="fsBackBtn" title="Kembali ke Portal (Esc)" aria-label="Kembali ke Portal">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Portal</span>
+        </button>
+
+        <button type="button" id="fsMenuToggleBtn" class="inline-flex h-8 max-w-[140px] sm:max-w-[200px] items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-ink hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition" title="Info & Sub-Layanan" aria-expanded="false">
+          <span class="truncate" id="fsPillLabel">Layanan</span>
+          <svg class="h-3 w-3 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn h-8 w-8 rounded-full border-0 bg-transparent shadow-none" id="fsReloadBtn" title="Muat ulang layanan" aria-label="Muat ulang layanan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn h-8 w-8 rounded-full border-0 bg-transparent shadow-none" id="fsPosBtn" title="Geser posisi: Kanan Bawah / Kanan Tengah" aria-label="Geser posisi dock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn h-8 w-8 rounded-full border-0 bg-transparent shadow-none" id="fsMinBtn" title="Perkecil menjadi tombol bulat" aria-label="Perkecil navigasi dock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <!-- Mode Minimize (Tombol Bulat FAB Ringkas 42x42px) -->
+      <button type="button" id="fsDockFab" hidden class="h-11 w-11 rounded-full bg-brand text-white shadow-hero border border-white/25 grid place-items-center transition hover:brightness-110 active:scale-95" title="Tampilkan navigasi portal" aria-label="Tampilkan navigasi portal">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       3. DIALOG KONFIRMASI IN-PAGE (.educore-card)
+  ================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[11500] bg-slate-900/60 backdrop-blur-sm grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+    <div class="educore-card w-full max-w-sm p-5 space-y-4 animate-fadeIn">
+      <div class="space-y-1">
+        <span class="badge">KONFIRMASI TINDAKAN</span>
+        <h3 class="font-display font-bold text-sm text-ink pt-0.5" id="confirmModalTitle">Konfirmasi Penghapusan</h3>
+        <p class="text-xs text-ink-2 leading-relaxed" id="confirmModalMsg">Apakah Anda yakin ingin melanjutkan?</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-line">
+        <button type="button" class="btn-secondary h-8" id="confirmCancelBtn">Batal</button>
+        <button type="button" class="btn-danger h-8" id="confirmOkBtn">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       4. PANEL ADMIN SPA MODAL (7xl Workspace Modern)
+  ================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-[10000] bg-slate-900/60 backdrop-blur-sm flex justify-center items-start p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
+    <div class="educore-card-hero w-full max-w-4xl my-auto overflow-hidden animate-fadeIn">
+      <!-- Header Modal Admin -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-line bg-slate-50/80 dark:bg-slate-900/70 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="h-8 w-8 rounded-xl bg-brand text-white grid place-items-center shrink-0 shadow-2xs">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-display font-bold text-xs sm:text-sm text-ink truncate" id="adminModalTitle">Panel Admin SPA Portal Sekolah</h2>
+            <p class="text-[11px] text-ink-muted truncate">Manajemen tautan layanan, pengumuman, identitas, &amp; cache server</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" class="btn-danger h-8 px-2.5" id="adminLogoutBtn" hidden>Keluar</button>
+          <button type="button" class="btn-secondary h-8 px-2.5" id="adminCloseBtn">Tutup &times;</button>
+        </div>
+      </div>
+
+      <!-- Body Modal Admin -->
+      <div class="p-4 sm:p-6">
+        <!-- View 1: Login Admin (.max-w-portal) -->
+        <div id="adminLoginView" class="max-w-portal mx-auto py-2">
+          <div class="educore-card p-5 space-y-4">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="badge">STATELESS HMAC-SHA256</span>
+                <span class="font-mono text-[10px] text-ink-muted">GAS Backend</span>
+              </div>
+              <h3 class="font-display font-bold text-sm text-ink pt-1">Autentikasi Administrator</h3>
+              <p class="text-xs text-ink-muted leading-relaxed">
+                Masukkan <strong>Kunci Admin (<code class="font-mono text-primary">ADMIN_MAINTENANCE_TOKEN</code>)</strong> dari hasil <code>setupSystem()</code> atau menu <em>Portal Sekolah &rarr; Buat / Putar Ulang Password Admin SPA</em> di Google Sheets.
+              </p>
+            </div>
+
+            <form id="adminLoginForm" class="space-y-3">
+              <div>
+                <label class="edu-modal-label" for="adminKeyInput">Kunci Login Admin SPA</label>
+                <input type="password" id="adminKeyInput" class="edu-modal-input font-mono" placeholder="Masukkan ADMIN_MAINTENANCE_TOKEN..." required autocomplete="current-password">
+              </div>
+              <button type="submit" class="btn-primary w-full h-9" id="adminLoginSubmitBtn">
+                <span>Masuk ke Panel Admin</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- View 2: Dashboard Admin SPA -->
+        <div id="adminDashboardView" class="space-y-4" hidden>
+          <!-- Bar Navigasi Tab Segmen -->
+          <div class="educore-card p-1.5 bg-slate-50/70 dark:bg-slate-900/60">
+            <div class="fs-tabs" role="tablist">
+              <button type="button" class="admin-tab-btn" data-admin-tab="links" aria-selected="true">Layanan &amp; Sub-Layanan</button>
+              <button type="button" class="admin-tab-btn" data-admin-tab="announcements" aria-selected="false">Pengumuman</button>
+              <button type="button" class="admin-tab-btn" data-admin-tab="settings" aria-selected="false">Profil &amp; Tema</button>
+              <button type="button" class="admin-tab-btn" data-admin-tab="socials" aria-selected="false">Sosial &amp; Sistem</button>
+            </div>
+          </div>
+
+          <!-- TAB 1: LAYANAN & SUB-LAYANAN -->
+          <div class="space-y-4" id="adminTabLinks">
+            <div class="educore-card p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display font-bold text-xs sm:text-sm text-ink">Daftar Layanan Digital (<code class="font-mono text-primary">TAUTAN</code>)</h3>
+                  <p class="text-[11px] text-ink-muted">Klik Edit untuk mengubah konfigurasi layanan atau sub-tautan kelas</p>
+                </div>
+                <button type="button" class="btn-primary h-8" id="btnNewLink">+ Layanan Baru</button>
+              </div>
+              <div class="space-y-2 max-h-60 overflow-y-auto pr-1" id="adminLinksList"></div>
+            </div>
+
+            <form id="adminLinkForm" class="educore-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-line pb-2.5">
+                <h3 class="font-display font-bold text-xs sm:text-sm text-ink" id="adminLinkFormTitle">Tambah / Edit Layanan &amp; Sub-Layanan</h3>
+                <span class="badge">FORM TAUTAN</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label class="edu-modal-label" for="lfId">ID Layanan (contoh: <code class="font-mono text-primary">dapodik</code>)</label>
+                  <input type="text" id="lfId" class="edu-modal-input font-mono" required placeholder="dapodik">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="lfTitle">Judul Layanan</label>
+                  <input type="text" id="lfTitle" class="edu-modal-input" required placeholder="Dapodik Sekolah">
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="edu-modal-label" for="lfDesc">Deskripsi Singkat</label>
+                  <input type="text" id="lfDesc" class="edu-modal-input" placeholder="Layanan data pokok peserta didik Kelas X, XI, dan XII">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="lfUrl">URL Utama (<code class="font-mono text-primary">https://...</code>)</label>
+                  <input type="url" id="lfUrl" class="edu-modal-input font-mono" placeholder="https://script.google.com/macros/s/.../exec">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="lfIcon">Ikon Layanan</label>
+                  <select id="lfIcon" class="edu-modal-select">
+                    <option value="users">users (Siswa/Dapodik)</option>
+                    <option value="book">book (LMS/Buku)</option>
+                    <option value="chart">chart (e-Rapor/Nilai)</option>
+                    <option value="check">check (Presensi/Asesmen)</option>
+                    <option value="library">library (Perpustakaan)</option>
+                    <option value="document">document (Administrasi)</option>
+                    <option value="calendar">calendar (Kalender)</option>
+                    <option value="award">award (Prestasi/Ijazah)</option>
+                    <option value="database">database (Data)</option>
+                    <option value="layers">layers (Portal)</option>
+                    <option value="globe">globe (Website)</option>
+                    <option value="link">link (Tautan Umum)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="lfTarget">Mode Buka</label>
+                  <select id="lfTarget" class="edu-modal-select">
+                    <option value="iframe">Fullscreen Iframe</option>
+                    <option value="same">Tab yang Sama</option>
+                    <option value="new">Tab Baru</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="lfBadge">Badge (contoh: <code class="font-mono text-primary">3 Kelas</code>)</label>
+                  <input type="text" id="lfBadge" class="edu-modal-input font-mono" placeholder="3 Kelas">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="lfOrder">Urutan Tampil</label>
+                  <input type="number" id="lfOrder" class="edu-modal-input font-mono" value="1">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="lfParent">ID Induk (Opsional)</label>
+                  <input type="text" id="lfParent" class="edu-modal-input font-mono" placeholder="Kosongkan jika layanan utama">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="lfActive">Status Aktif</label>
+                  <select id="lfActive" class="edu-modal-select">
+                    <option value="true">Aktif (Ditampilkan)</option>
+                    <option value="false">Nonaktif (Disembunyikan)</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="edu-modal-label" for="lfSubLinks">Sub-Layanan Fullscreen (1 baris per sub-layanan: <code class="font-mono text-primary">Label | URL | Badge | Deskripsi</code>)</label>
+                  <textarea id="lfSubLinks" rows="3" class="edu-modal-textarea font-mono" placeholder="Kelas X | https://.../exec?kelas=X | Kelas X | Pendataan Siswa Kelas X&#10;Kelas XI | https://.../exec?kelas=XI | Kelas XI | Pendataan Siswa Kelas XI&#10;Kelas XII | https://.../exec?kelas=XII | Kelas XII | Pendataan Siswa Kelas XII"></textarea>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-line flex justify-end">
+                <button type="submit" class="btn-primary">Simpan Layanan</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 2: PENGUMUMAN -->
+          <div class="space-y-4" id="adminTabAnnouncements" hidden>
+            <div class="educore-card p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display font-bold text-xs sm:text-sm text-ink">Daftar Pengumuman (<code class="font-mono text-primary">PENGUMUMAN</code>)</h3>
+                  <p class="text-[11px] text-ink-muted">Kelola informasi penting yang tampil di bagian atas portal</p>
+                </div>
+                <button type="button" class="btn-primary h-8" id="btnNewAnn">+ Pengumuman Baru</button>
+              </div>
+              <div class="space-y-2 max-h-60 overflow-y-auto pr-1" id="adminAnnList"></div>
+            </div>
+
+            <form id="adminAnnForm" class="educore-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-line pb-2.5">
+                <h3 class="font-display font-bold text-xs sm:text-sm text-ink">Tambah / Edit Pengumuman</h3>
+                <span class="badge">EDARAN</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div>
+                  <label class="edu-modal-label" for="afId">ID Pengumuman</label>
+                  <input type="text" id="afId" class="edu-modal-input font-mono" required placeholder="info-dapodik">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="afTitle">Judul Pengumuman</label>
+                  <input type="text" id="afTitle" class="edu-modal-input" required placeholder="Pemutakhiran Data Dapodik">
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="edu-modal-label" for="afBody">Isi Ringkas</label>
+                  <input type="text" id="afBody" class="edu-modal-input" placeholder="Silakan lengkapi formulir sesuai tingkat kelas masing-masing.">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="afUrl">URL Tujuan (<code class="font-mono text-primary">https://...</code>)</label>
+                  <input type="url" id="afUrl" class="edu-modal-input font-mono" required placeholder="https://...">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="afBadge">Label Badge</label>
+                  <input type="text" id="afBadge" class="edu-modal-input font-mono" value="Penting">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="afPriority">Prioritas Urutan</label>
+                  <input type="number" id="afPriority" class="edu-modal-input font-mono" value="1">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="afStart">Tanggal Mulai</label>
+                  <input type="date" id="afStart" class="edu-modal-input font-mono">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="afEnd">Tanggal Selesai</label>
+                  <input type="date" id="afEnd" class="edu-modal-input font-mono">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="afTarget">Mode Buka</label>
+                  <select id="afTarget" class="edu-modal-select">
+                    <option value="iframe">Fullscreen Iframe</option>
+                    <option value="same">Tab Sama</option>
+                    <option value="new">Tab Baru</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="afActive">Status</label>
+                  <select id="afActive" class="edu-modal-select">
+                    <option value="true">Aktif</option>
+                    <option value="false">Nonaktif</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-line flex justify-end">
+                <button type="submit" class="btn-primary">Simpan Pengumuman</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 3: PROFIL & TEMA -->
+          <div id="adminTabSettings" hidden>
+            <form id="adminSettingsForm" class="educore-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-line pb-2.5">
+                <div>
+                  <h3 class="font-display font-bold text-xs sm:text-sm text-ink">Pengaturan Identitas Sekolah &amp; Tema (<code class="font-mono text-primary">PENGATURAN</code>)</h3>
+                  <p class="text-[11px] text-ink-muted">Konfigurasi profil kartu hero, NPSN, kontak, dan warna utama</p>
+                </div>
+                <span class="badge">IDENTITAS</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="sfName">Nama Satuan Pendidikan</label>
+                  <input type="text" id="sfName" class="edu-modal-input" required>
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="sfHandle">Handle Portal</label>
+                  <input type="text" id="sfHandle" class="edu-modal-input font-mono">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="sfNpsn">NPSN (8 Digit)</label>
+                  <input type="text" id="sfNpsn" class="edu-modal-input font-mono tabular-nums">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="sfStatus">Status Akreditasi</label>
+                  <input type="text" id="sfStatus" class="edu-modal-input">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="sfPrimary">Warna Utama (<code class="font-mono text-primary">#HEX</code>)</label>
+                  <input type="text" id="sfPrimary" class="edu-modal-input font-mono" placeholder="#0369a1">
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="edu-modal-label" for="sfDesc">Deskripsi Singkat Sekolah</label>
+                  <input type="text" id="sfDesc" class="edu-modal-input">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="sfLogo">URL Logo Sekolah</label>
+                  <input type="url" id="sfLogo" class="edu-modal-input font-mono">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="sfWhatsapp">Nomor WhatsApp (<code class="font-mono text-primary">628...</code>)</label>
+                  <input type="text" id="sfWhatsapp" class="edu-modal-input font-mono">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="sfEmail">Email Resmi</label>
+                  <input type="email" id="sfEmail" class="edu-modal-input">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="sfAddress">Alamat Sekolah</label>
+                  <input type="text" id="sfAddress" class="edu-modal-input">
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="edu-modal-label" for="sfFooter">Teks Footer</label>
+                  <input type="text" id="sfFooter" class="edu-modal-input">
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-line flex justify-end">
+                <button type="submit" class="btn-primary">Simpan Pengaturan Sekolah</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB 4: SOSIAL MEDIA & SISTEM -->
+          <div class="space-y-4" id="adminTabSocials" hidden>
+            <div class="educore-card p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display font-bold text-xs sm:text-sm text-ink">Sosial Media (<code class="font-mono text-primary">SOSIAL</code>) &amp; Pemeliharaan Cache</h3>
+                  <p class="text-[11px] text-ink-muted">Kelola tautan media sosial resmi dan segarkan cache GZIP server Apps Script</p>
+                </div>
+                <button type="button" class="btn-secondary h-8" id="btnClearServerCache">Bersihkan Cache Server</button>
+              </div>
+              <div class="space-y-2 max-h-56 overflow-y-auto pr-1" id="adminSocialsList"></div>
+            </div>
+
+            <form id="adminSocialForm" class="educore-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-line pb-2.5">
+                <h3 class="font-display font-bold text-xs sm:text-sm text-ink">Tambah / Edit Sosial Media</h3>
+                <span class="badge">SOSIAL</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="socPlatform">Kode Platform (<code class="font-mono text-primary">instagram</code>, <code class="font-mono text-primary">youtube</code>, <code class="font-mono text-primary">facebook</code>, <code class="font-mono text-primary">tiktok</code>)</label>
+                  <input type="text" id="socPlatform" class="edu-modal-input font-mono" required placeholder="instagram">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="socLabel">Label Tampil</label>
+                  <input type="text" id="socLabel" class="edu-modal-input" required placeholder="Instagram">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="edu-modal-label" for="socUrl">URL Profil (<code class="font-mono text-primary">https://...</code>)</label>
+                  <input type="url" id="socUrl" class="edu-modal-input font-mono" required placeholder="https://instagram.com/...">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="socOrder">Urutan</label>
+                  <input type="number" id="socOrder" class="edu-modal-input font-mono" value="1">
+                </div>
+                <div>
+                  <label class="edu-modal-label" for="socActive">Status</label>
+                  <select id="socActive" class="edu-modal-select">
+                    <option value="true">Aktif</option>
+                    <option value="false">Nonaktif</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-line flex justify-end">
+                <button type="submit" class="btn-primary">Simpan Sosial Media</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================
+       5. MAIN PORTAL CONTAINER (Mobile-First 540px DB EduCore)
+  ================================================== -->
+  <main class="max-w-portal w-full mx-auto px-3.5 sm:px-4 pt-4 pb-10 space-y-4">
+    <!-- Top Bar Utilitas Ringkas -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="status-pill" id="statusPill" data-state="loading" role="status" aria-live="polite">
+        <span class="dot"></span>
+        <span class="truncate" id="statusText">Memuat...</span>
+      </div>
+
+      <!-- Grup Aksi Utilitas -->
+      <div class="flex items-center gap-1.5">
+        <button class="icon-btn" id="adminOpenBtn" type="button" aria-label="Panel Admin SPA" title="Panel Admin SPA">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Ganti tema" title="Ganti tema">
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="shareBtn" type="button" aria-label="Bagikan" title="Bagikan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Profile Hero Card (.educore-card-hero) -->
+    <header class="educore-card-hero px-5 pt-6 pb-5 text-center space-y-3">
+      <div class="relative mx-auto h-20 w-20">
+        <div class="h-full w-full rounded-2xl bg-brand text-white grid place-items-center shadow-soft border border-white/20 overflow-hidden" id="avatarWrap">
+          <div id="avatarContent" class="h-full w-full grid place-items-center">
+            <svg class="h-10 w-10" viewBox="0 0 64 64" fill="none">
+              <path d="M10 25 32 13l22 12-22 12L10 25Z" fill="currentColor" opacity=".96"/>
+              <path d="M18 34v12c8 6 20 6 28 0V34l-14 8-14-8Z" fill="currentColor" opacity=".76"/>
+              <path d="M53 27v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <span class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-success text-white border-2 border-white dark:border-slate-900 hidden data-[visible=true]:grid place-items-center shadow-2xs" id="verifiedBadge" data-visible="false" aria-label="Terverifikasi">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="space-y-1">
+        <h1 class="text-h1 font-display font-extrabold text-ink tracking-tight" id="schoolName">SMAS PGRI TAKOKAK</h1>
+        <p class="font-mono text-xs font-semibold text-primary" id="schoolHandle">@smaspgritakokak</p>
+        <p class="text-xs text-ink-2 max-w-md mx-auto leading-relaxed pt-0.5" id="schoolBio">
+          Akses cepat seluruh layanan digital satuan pendidikan dalam satu halaman.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <span class="status-pill bg-slate-50/90 dark:bg-slate-800/80">
+          <span class="h-2 w-2 rounded-full bg-success"></span>
+          <span id="statusLabel">Terakreditasi A</span>
+        </span>
+        <span class="badge py-1 px-2.5 text-[11px] font-mono tabular-nums" id="npsnLabel">NPSN 20252048</span>
+      </div>
+    </header>
+
+    <!-- Seksi Pengumuman -->
+    <section class="space-y-2" id="announcementSection" hidden>
+      <div class="flex items-center justify-between px-1">
+        <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">Pengumuman Resmi</h2>
+        <span class="badge tabular-nums" id="announcementCount"></span>
+      </div>
+      <div id="announcementList"></div>
+    </section>
+
+    <!-- Seksi Layanan Digital -->
+    <section class="space-y-2.5" id="servicesSection">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">Layanan Digital</h2>
+        <span class="badge tabular-nums" id="serviceCount">Memuat...</span>
+      </div>
+
+      <!-- Filter Pencarian Cepat (.edu-filter-input) -->
+      <div class="relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="search" id="serviceSearchInput" class="edu-filter-input" placeholder="Cari layanan, rapor, atau tingkat kelas (mis. Kelas X)..." aria-label="Cari layanan digital sekolah" autocomplete="off">
+        <button type="button" id="serviceSearchClear" class="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 rounded-md bg-slate-100 dark:bg-slate-800 text-ink-muted hover:text-ink text-[11px] font-bold grid place-items-center" aria-label="Bersihkan pencarian" title="Bersihkan pencarian" hidden>&times;</button>
+      </div>
+
+      <!-- Daftar Kartu Layanan -->
+      <div class="link-grid" id="linkGrid">
+        <div class="skeleton" aria-hidden="true"></div>
+        <div class="skeleton" aria-hidden="true"></div>
+        <div class="skeleton" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Seksi Kontak & Sosial Media -->
+    <section class="space-y-2.5 pt-1" id="contactSection">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">Hubungi &amp; Lokasi</h2>
+      </div>
+      <div class="contact-grid" id="contactGrid"></div>
+      <div class="social-row" id="socialRow"></div>
+    </section>
+
+    <!-- Footer Ringkas -->
+    <footer class="pt-4 border-t border-line text-center space-y-1 text-xs text-ink-muted">
+      <p id="footerText" class="font-medium text-ink-2">Portal resmi layanan digital sekolah.</p>
+      <p id="footerTime" class="font-mono text-[11px] tabular-nums"></p>
+      <div class="pt-1.5">
+        <span class="status-pill text-[10px]">
+          <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
+          <span>Powered by DB EduCore</span>
+        </span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      //  HELPER VISIBILITAS STANDAR DB EDUCORE
+      // ============================================================
+      function setVisible(elOrId, show) {
+        const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+        if (!el) return;
+        if (show) el.removeAttribute('hidden');
+        else el.setAttribute('hidden', '');
+      }
+
+      // ============================================================
+      //  SAFE STORAGE & STATE
+      // ============================================================
+      function safeLocalStorage() {
+        try { return localStorage; } catch (_) { return null; }
+      }
+      const storage = safeLocalStorage();
+      window.__SERVER_CLOCK_OFFSET_MS__ = 0;
+
+      const CACHE_KEY = 'school-portal-data-v23';
+      const REQUEST_TIMEOUT = 12000;
+      const JSONP_TIMEOUT = 12000;
+
+      let adminSession = {
+        authToken: '',
+        csrfToken: '',
+        dashboard: null
+      };
+
+      const FALLBACK_DATA = {
+        ok: true,
+        schemaVersion: '2.3.0',
+        generatedAt: new Date().toISOString(),
+        school: {
+          name: 'SMAS PGRI TAKOKAK',
+          handle: '@smaspgritakokak',
+          description: 'Akses cepat seluruh layanan digital satuan pendidikan dalam satu halaman.',
+          npsn: '20252048',
+          logoUrl: '',
+          faviconUrl: '',
+          verified: true,
+          statusText: 'Terakreditasi A'
+        },
+        theme: {
+          primary: '#0369a1',
+          primaryStrong: '#0c4a6e',
+          accent: '#f59e0b',
+          defaultMode: 'system',
+          showToggle: true,
+          buttonStyle: 'soft',
+          borderRadius: 18
+        },
+        announcements: [{
+          id: 'demo-announcement',
+          title: 'Pemutakhiran Data Dapodik & Verval Ijazah',
+          body: 'Silakan pilih layanan Dapodik sesuai tingkat kelas (Kelas X, XI, atau XII).',
+          url: 'https://example.com/dapodik',
+          icon: 'megaphone',
+          badge: 'Penting',
+          target: 'iframe'
+        }],
+        links: [
+          {
+            id: 'dapodik',
+            title: 'Dapodik Sekolah',
+            description: 'Formulir pendataan peserta didik Kelas X, XI, dan XII',
+            url: 'https://example.com/dapodik?kelas=X',
+            icon: 'users',
+            badge: '3 Kelas',
+            target: 'iframe',
+            subLinks: [
+              { id: 'dapodik-x', title: 'Kelas X', description: 'Pendataan Dapodik Siswa Kelas X', url: 'https://example.com/dapodik?kelas=X', badge: 'Kelas X', target: 'iframe' },
+              { id: 'dapodik-xi', title: 'Kelas XI', description: 'Pendataan Dapodik Siswa Kelas XI', url: 'https://example.com/dapodik?kelas=XI', badge: 'Kelas XI', target: 'iframe' },
+              { id: 'dapodik-xii', title: 'Kelas XII', description: 'Pendataan & Verval Ijazah Kelas XII', url: 'https://example.com/dapodik?kelas=XII', badge: 'Kelas XII', target: 'iframe' }
+            ]
+          },
+          { id: 'erapor', title: 'e-Rapor Kurikulum Merdeka', description: 'Pengolahan nilai, capaian TP, dan rapor semester', url: 'https://example.com/erapor', icon: 'chart', badge: 'Guru & Wali', target: 'iframe' },
+          { id: 'kartu-asesmen', title: 'Cetak Kartu Asesmen', description: 'Unduh dan cetak kartu peserta asesmen sekolah', url: 'https://example.com/kartu-asesmen', icon: 'check', badge: '506 Siswa', target: 'iframe' },
+          { id: 'admin', title: 'Layanan Administrasi & Surat', description: 'Formulir surat keterangan dan layanan tata usaha', url: 'https://example.com/administrasi', icon: 'document', badge: '', target: 'iframe' },
+          { id: 'calendar', title: 'Kalender Akademik', description: 'Agenda kegiatan dan jadwal asesmen sekolah', url: 'https://example.com/kalender', icon: 'calendar', badge: '', target: 'iframe' }
+        ],
+        contacts: {
+          whatsapp: '6285703000011',
+          email: 'info@smapgritakokak.sch.id',
+          address: 'Jl. Pahlawan No. 5, Kab. Cianjur',
+          mapsUrl: 'https://maps.google.com/?q=SMA+PGRI+TAKOKAK'
+        },
+        socials: [
+          { platform: 'instagram', label: 'Instagram', url: 'https://instagram.com/smaspgritakokak', icon: 'instagram' },
+          { platform: 'youtube', label: 'YouTube', url: 'https://youtube.com/@smaspgritakokak', icon: 'youtube' },
+          { platform: 'facebook', label: 'Facebook', url: 'https://facebook.com/smaspgritakokak', icon: 'facebook' }
+        ],
+        footer: { text: 'Portal resmi layanan digital SMAS PGRI TAKOKAK.' }
+      };
+
+      const ICONS = Object.freeze({
+        book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>`,
+        chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19V2"/></svg>`,
+        check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+        library: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h6M9 13h6M9 17h6"/></svg>`,
+        users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        document: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>`,
+        calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+        megaphone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3Z"/><path d="M11.6 16.1 13 21H7l-1.4-6"/></svg>`,
+        globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>`,
+        mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`,
+        phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"/></svg>`,
+        whatsapp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7A8.38 8.38 0 0 1 4 11.5 8.5 8.5 0 0 1 8.7 3.9 8.38 8.38 0 0 1 12.5 3h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>`,
+        map: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+        instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor"/></svg>`,
+        youtube: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12s0-4-1-6c-.6-1-1.4-1.4-2.5-1.5C16.5 4 12 4 12 4s-4.5 0-6.5.5C4.4 4.6 3.6 5 3 6c-1 2-1 6-1 6s0 4 1 6c.6 1 1.4 1.4 2.5 1.5 2 .5 6.5.5 6.5.5s4.5 0 6.5-.5c1.1-.1 1.9-.5 2.5-1.5 1-2 1-6 1-6Z"/><path d="m10 9 5 3-5 3V9Z"/></svg>`,
+        facebook: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3V2Z"/></svg>`,
+        tiktok: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3v10.5a4.5 4.5 0 1 1-4-4.47"/><path d="M15 3c.5 3 2.2 4.7 5 5"/></svg>`,
+        database: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>`,
+        layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+        award: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+        link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>`
+      });
+
+      const ARROW_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+
+      // ============================================================
+      //  DOM REFERENCES
+      // ============================================================
+      const root = document.documentElement;
+      const pageLoader = document.getElementById('pageLoader');
+      const pageLoaderSub = document.getElementById('pageLoaderSub');
+      const pageLoaderBar = document.getElementById('pageLoaderBar');
+      const pageLoaderPercent = document.getElementById('pageLoaderPercent');
+      const loaderSchoolName = document.getElementById('loaderSchoolName');
+      const loaderNpsn = document.getElementById('loaderNpsn');
+
+      let pageLoaderProgress = 7;
+      let loaderFinished = false;
+      let stageTimers = [];
+      let closeTimers = [];
+      const pageLoaderStartedAt = performance.now();
+
+      const themeBtn = document.getElementById('themeBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const toast = document.getElementById('toast');
+      const statusPill = document.getElementById('statusPill');
+      const statusText = document.getElementById('statusText');
+      const schoolName = document.getElementById('schoolName');
+      const schoolHandle = document.getElementById('schoolHandle');
+      const schoolBio = document.getElementById('schoolBio');
+      const statusLabel = document.getElementById('statusLabel');
+      const npsnLabel = document.getElementById('npsnLabel');
+      const avatarContent = document.getElementById('avatarContent');
+      const verifiedBadge = document.getElementById('verifiedBadge');
+      const announcementSection = document.getElementById('announcementSection');
+      const announcementList = document.getElementById('announcementList');
+      const announcementCount = document.getElementById('announcementCount');
+      const linkGrid = document.getElementById('linkGrid');
+      const serviceCount = document.getElementById('serviceCount');
+      const serviceSearchInput = document.getElementById('serviceSearchInput');
+      const serviceSearchClear = document.getElementById('serviceSearchClear');
+      const contactGrid = document.getElementById('contactGrid');
+      const socialRow = document.getElementById('socialRow');
+      const footerText = document.getElementById('footerText');
+      const footerTime = document.getElementById('footerTime');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      const apiMeta = document.querySelector('meta[name="portal-api"]');
+      const pinMeta = document.querySelector('meta[name="portal-pin"]');
+      const jsonpFallbackMeta = document.querySelector('meta[name="portal-jsonp-fallback"]');
+
+      // Fullscreen Viewer Refs
+      const fsViewer = document.getElementById('fullscreenViewer');
+      const fsBackBtn = document.getElementById('fsBackBtn');
+      const fsTitle = document.getElementById('fsTitle');
+      const fsSubtitle = document.getElementById('fsSubtitle');
+      const fsTabs = document.getElementById('fsTabs');
+      const fsReloadBtn = document.getElementById('fsReloadBtn');
+      const fsIframe = document.getElementById('fsIframe');
+      const fsLoading = document.getElementById('fsLoading');
+      const fsLoadingSub = document.getElementById('fsLoadingSub');
+      const fsDock = document.getElementById('fsDock');
+      const fsDockPill = document.getElementById('fsDockPill');
+      const fsDockFab = document.getElementById('fsDockFab');
+      const fsPopover = document.getElementById('fsPopover');
+      const fsPopoverCloseBtn = document.getElementById('fsPopoverCloseBtn');
+      const fsTabsWrap = document.getElementById('fsTabsWrap');
+      const fsMenuToggleBtn = document.getElementById('fsMenuToggleBtn');
+      const fsPillLabel = document.getElementById('fsPillLabel');
+      const fsPosBtn = document.getElementById('fsPosBtn');
+      const fsMinBtn = document.getElementById('fsMinBtn');
+      let fsWatchdogTimer = null;
+
+      // Confirm Modal Refs
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmModalMsg = document.getElementById('confirmModalMsg');
+      const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+      const confirmOkBtn = document.getElementById('confirmOkBtn');
+
+      // Admin Modal Refs
+      const adminOpenBtn = document.getElementById('adminOpenBtn');
+      const adminModal = document.getElementById('adminModal');
+      const adminCloseBtn = document.getElementById('adminCloseBtn');
+      const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+      const adminLoginView = document.getElementById('adminLoginView');
+      const adminDashboardView = document.getElementById('adminDashboardView');
+      const adminLoginForm = document.getElementById('adminLoginForm');
+      const adminKeyInput = document.getElementById('adminKeyInput');
+
+      let toastTimer = null;
+      let portalData = FALLBACK_DATA;
+      let currentSearchQuery = '';
+
+      // ============================================================
+      //  SAFE HELPERS & DIALOG KONFIRMASI IN-PAGE
+      // ============================================================
+      function safeText(v, fallback = '') {
+        const t = String(v == null ? '' : v).trim();
+        return t || fallback;
+      }
+
+      function safeUrl(v) {
+        try {
+          const url = new URL(String(v || '').trim(), location.href);
+          return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+        } catch (_) { return ''; }
+      }
+
+      function validHex(v, fallback) {
+        const t = String(v || '').trim();
+        return /^#[0-9a-f]{6}$/i.test(t) ? t : fallback;
+      }
+
+      function hexToRgbString(hex) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean, 16);
+        if (Number.isNaN(n)) return '3 105 161';
+        return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+      }
+
+      function newIdempotencyKey() {
+        try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (_) {}
+        return 'idem_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function createIconElement(name) {
+        const key = String(name || '').toLowerCase();
+        const svgMarkup = ICONS[key] || ICONS.link;
+        const tpl = document.createElement('template');
+        tpl.innerHTML = svgMarkup.trim();
+        return tpl.content.firstElementChild;
+      }
+
+      function createArrowElement() {
+        const tpl = document.createElement('template');
+        tpl.innerHTML = ARROW_SVG;
+        return tpl.content.firstElementChild;
+      }
+
+      function showToast(msg) {
+        clearTimeout(toastTimer);
+        toast.textContent = msg;
+        toast.dataset.show = 'true';
+        toastTimer = setTimeout(() => { toast.dataset.show = 'false'; }, 3000);
+      }
+
+      function askConfirm(message) {
+        return new Promise((resolve) => {
+          confirmModalMsg.textContent = message;
+          setVisible(confirmModal, true);
+
+          const cleanup = (result) => {
+            setVisible(confirmModal, false);
+            confirmCancelBtn.removeEventListener('click', onCancel);
+            confirmOkBtn.removeEventListener('click', onOk);
+            resolve(result);
+          };
+          const onCancel = () => cleanup(false);
+          const onOk = () => cleanup(true);
+
+          confirmCancelBtn.addEventListener('click', onCancel);
+          confirmOkBtn.addEventListener('click', onOk);
+        });
+      }
+
+      function setStatus(state, label) {
+        statusPill.dataset.state = state;
+        statusText.textContent = label;
+      }
+
+      function configuredApiUrl() {
+        const q = new URLSearchParams(location.search).get('api');
+        const m = safeText(apiMeta && apiMeta.content);
+        const c = q || m;
+        if (!c || c.includes('PASTE_APPS_SCRIPT')) return '';
+        try {
+          const url = new URL(c);
+          return url.protocol === 'https:' && /(^|\.)script\.google\.com$/i.test(url.hostname) ? url.href : '';
+        } catch (_) { return ''; }
+      }
+
+      function configuredPortalPin() {
+        const q = new URLSearchParams(location.search).get('pin');
+        const m = safeText(pinMeta && pinMeta.content);
+        const c = q || m;
+        if (!c || c.includes('PASTE_PORTAL_PIN')) return '';
+        return c.slice(0, 160);
+      }
+
+      function unwrapApiEnvelope(res) {
+        if (!res || typeof res !== 'object') throw new Error('Format respons API tidak valid.');
+        if (res.meta && res.meta.serverTime) {
+          const parsedServerMs = Date.parse(res.meta.serverTime);
+          if (!Number.isNaN(parsedServerMs)) {
+            window.__SERVER_CLOCK_OFFSET_MS__ = parsedServerMs - Date.now();
+          }
+        }
+        if (res.ok === true && res.school) return res;
+        if (res.success !== true) {
+          const msg = res.error && res.error.message ? res.error.message : 'API mengembalikan kesalahan.';
+          const err = new Error(msg);
+          err.code = (res.error && res.error.code) || res.code || 'API_ERROR';
+          throw err;
+        }
+        if (!res.data || typeof res.data !== 'object') throw new Error('Data portal tidak tersedia pada respons API.');
+        return res.data;
+      }
+
+      function saveCache(data) {
+        if (!storage) return;
+        try { storage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) {}
+      }
+
+      function loadCache() {
+        if (!storage) return null;
+        try {
+          const raw = storage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (_) { return null; }
+      }
+
+      // ============================================================
+      //  FULLSCREEN SUB-LAYANAN IFRAME ENGINE (DENGAN WATCHDOG TIMER)
+      // ============================================================
+      function showFsLoadingOverlay(subtitleText) {
+        clearTimeout(fsWatchdogTimer);
+        if (fsLoadingSub) {
+          fsLoadingSub.textContent = subtitleText || 'Menyinkronkan tampilan layar penuh...';
+        }
+        setVisible(fsLoading, true);
+        fsWatchdogTimer = setTimeout(() => {
+          setVisible(fsLoading, false);
+        }, 2400);
+      }
+
+      function openInFullscreenIframe(parentItem, activeSubIndex = 0) {
+        if (!parentItem) return;
+        const subItems = Array.isArray(parentItem.subLinks)
+          ? parentItem.subLinks.filter(s => safeUrl(s.url) && safeText(s.title))
+          : [];
+
+        const hasSubs = subItems.length > 0;
+        const targetSub = hasSubs ? (subItems[activeSubIndex] || subItems[0]) : parentItem;
+        const url = safeUrl(targetSub.url || parentItem.url);
+        if (!url) {
+          showToast('Alamat layanan tidak valid.');
+          return;
+        }
+
+        fsTitle.textContent = safeText(parentItem.title, 'Layanan Sekolah');
+        const subLabel = hasSubs
+          ? `${safeText(targetSub.title)}${targetSub.description ? ` — ${safeText(targetSub.description)}` : ''}`
+          : safeText(parentItem.description, 'Layanan Digital Sekolah');
+        fsSubtitle.textContent = subLabel;
+
+        if (fsPillLabel) {
+          fsPillLabel.textContent = hasSubs
+            ? `${safeText(parentItem.title)} • ${safeText(targetSub.badge || targetSub.title)}`
+            : safeText(parentItem.title, 'Layanan');
+        }
+
+        fsTabs.replaceChildren();
+        if (hasSubs) {
+          setVisible(fsTabsWrap, true);
+          subItems.forEach((sub, idx) => {
+            const tabBtn = document.createElement('button');
+            tabBtn.type = 'button';
+            tabBtn.className = 'fs-tab-btn';
+            tabBtn.setAttribute('aria-selected', String(idx === activeSubIndex));
+            tabBtn.textContent = safeText(sub.badge || sub.title);
+            tabBtn.addEventListener('click', () => {
+              setVisible(fsPopover, false);
+              if (fsMenuToggleBtn) fsMenuToggleBtn.setAttribute('aria-expanded', 'false');
+              openInFullscreenIframe(parentItem, idx);
+            });
+            fsTabs.append(tabBtn);
+          });
+        } else {
+          setVisible(fsTabsWrap, false);
+        }
+
+        setVisible(fsPopover, false);
+        if (fsMenuToggleBtn) fsMenuToggleBtn.setAttribute('aria-expanded', 'false');
+        applyDockPosition(storage ? (storage.getItem('school-portal-dock-pos') || 'bottom-right') : 'bottom-right');
+        setDockMinimized(false);
+
+        showFsLoadingOverlay(`Menyiapkan ${safeText(targetSub.title || parentItem.title)}...`);
+        fsIframe.src = url;
+        setVisible(fsViewer, true);
+        document.body.classList.add('lock-scroll');
+      }
+
+      function applyDockPosition(pos) {
+        if (!fsDock) return;
+        const isMid = pos === 'mid-right';
+        fsDock.dataset.pos = isMid ? 'mid-right' : 'bottom-right';
+        fsDock.classList.remove('bottom-4', 'right-4', 'top-1/2', '-translate-y-1/2', 'right-3');
+        if (isMid) {
+          fsDock.classList.add('top-1/2', '-translate-y-1/2', 'right-3');
+        } else {
+          fsDock.classList.add('bottom-4', 'right-4');
+        }
+        if (storage) {
+          try { storage.setItem('school-portal-dock-pos', fsDock.dataset.pos); } catch (_) {}
+        }
+      }
+
+      function setDockMinimized(minimized) {
+        setVisible(fsDockPill, !minimized);
+        setVisible(fsDockFab, minimized);
+        if (minimized) {
+          setVisible(fsPopover, false);
+          if (fsMenuToggleBtn) fsMenuToggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      if (fsMenuToggleBtn) {
+        fsMenuToggleBtn.addEventListener('click', () => {
+          const willOpen = fsPopover.hidden;
+          setVisible(fsPopover, willOpen);
+          fsMenuToggleBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+      }
+      if (fsPopoverCloseBtn) {
+        fsPopoverCloseBtn.addEventListener('click', () => {
+          setVisible(fsPopover, false);
+          if (fsMenuToggleBtn) fsMenuToggleBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+      if (fsPosBtn) {
+        fsPosBtn.addEventListener('click', () => {
+          const nextPos = fsDock.dataset.pos === 'mid-right' ? 'bottom-right' : 'mid-right';
+          applyDockPosition(nextPos);
+          showToast(nextPos === 'mid-right' ? 'Navigasi dock digeser ke kanan tengah.' : 'Navigasi dock dikembalikan ke pojok kanan bawah.');
+        });
+      }
+      if (fsMinBtn) fsMinBtn.addEventListener('click', () => setDockMinimized(true));
+      if (fsDockFab) fsDockFab.addEventListener('click', () => setDockMinimized(false));
+
+      function closeFullscreenIframe() {
+        clearTimeout(fsWatchdogTimer);
+        setVisible(fsPopover, false);
+        setVisible(fsViewer, false);
+        fsIframe.src = 'about:blank';
+        document.body.classList.remove('lock-scroll');
+      }
+
+      fsIframe.addEventListener('load', () => {
+        clearTimeout(fsWatchdogTimer);
+        setVisible(fsLoading, false);
+      });
+
+      fsBackBtn.addEventListener('click', closeFullscreenIframe);
+
+      fsReloadBtn.addEventListener('click', () => {
+        const currentUrl = fsIframe.src;
+        if (currentUrl && currentUrl.startsWith('http')) {
+          showFsLoadingOverlay('Memuat ulang tampilan layanan...');
+          fsIframe.src = currentUrl;
+        }
+      });
+
+      function navigateServiceItem(item, subIndex = 0) {
+        if (!item) return;
+        const subItems = Array.isArray(item.subLinks)
+          ? item.subLinks.filter(s => safeUrl(s.url) && safeText(s.title))
+          : [];
+        const mode = String(item.target || item.openMode || 'iframe').toLowerCase();
+
+        if (subItems.length > 0 || mode === 'iframe') {
+          openInFullscreenIframe(item, subIndex);
+          return;
+        }
+
+        const url = safeUrl(item.url);
+        if (!url) {
+          showToast('Alamat layanan tidak valid.');
+          return;
+        }
+        if (mode === 'new' || mode === 'new_tab') {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        } else {
+          location.assign(url);
+        }
+      }
+
+      // ============================================================
+      //  API LOADERS & ADMIN RPC
+      // ============================================================
+      function hasGasRpc() {
+        return typeof google !== 'undefined' && google.script && google.script.run;
+      }
+
+      function callGasRpc(bodyPayload, timeoutMs = REQUEST_TIMEOUT) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            reject(new Error('Waktu tunggu server Google Apps Script habis.'));
+          }, timeoutMs);
+          google.script.run
+            .withSuccessHandler((res) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              try { resolve(unwrapApiEnvelope(res)); } catch (err) { reject(err); }
+            })
+            .withFailureHandler((err) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              reject(new Error((err && err.message) || 'Gagal menghubungi server Google Apps Script.'));
+            })
+            .api(bodyPayload.action, bodyPayload, { fromRpc: true });
+        });
+      }
+
+      async function callApiPost(bodyPayload, timeoutMs = REQUEST_TIMEOUT) {
+        if (hasGasRpc()) {
+          return callGasRpc(bodyPayload, timeoutMs);
+        }
+        const apiUrl = configuredApiUrl();
+        const pin = configuredPortalPin();
+        if (!apiUrl) throw new Error('URL API Apps Script belum dikonfigurasi.');
+
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify({
+              ...bodyPayload,
+              pin,
+              schemaVersion: '2.3.0',
+              timestamp: new Date(Date.now() + (window.__SERVER_CLOCK_OFFSET_MS__ || 0)).toISOString()
+            }),
+            redirect: 'follow',
+            cache: 'no-store',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            signal: ctrl.signal
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rawText = await res.text();
+          let parsed;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (_) {
+            throw new Error('Server mengembalikan non-JSON. Pastikan Web App GAS di-deploy dengan akses "Anyone" dan URL /exec benar.');
+          }
+          return unwrapApiEnvelope(parsed);
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('Waktu tunggu habis (timeout). Cek koneksi atau ulangi login (cold start GAS).');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function loadPostWithRetry(maxRetries = 1) {
+        let lastErr;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            return await callApiPost({ action: 'portal.read' });
+          } catch (err) {
+            lastErr = err;
+            if (err && ['UNAUTHORIZED', 'PIN_NOT_CONFIGURED', 'INVALID_ACTION'].includes(err.code)) {
+              throw err;
+            }
+            if (attempt < maxRetries) {
+              const backoffMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
+              await new Promise(r => setTimeout(r, backoffMs));
+            }
+          }
+        }
+        throw lastErr;
+      }
+
+      function loadJsonp(apiUrl, pin) {
+        return new Promise((resolve, reject) => {
+          const cb = `__schoolPortal_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+          const script = document.createElement('script');
+          let timer;
+          const cleanup = () => {
+            clearTimeout(timer);
+            delete window[cb];
+            script.remove();
+          };
+          window[cb] = (res) => {
+            cleanup();
+            try { resolve(unwrapApiEnvelope(res)); } catch (e) { reject(e); }
+          };
+          script.onerror = () => {
+            cleanup();
+            reject(new Error('Endpoint spreadsheet tidak dapat dijangkau.'));
+          };
+          const url = new URL(apiUrl);
+          url.searchParams.set('action', 'portal.read');
+          url.searchParams.set('pin', pin);
+          url.searchParams.set('callback', cb);
+          url.searchParams.set('_', String(Date.now()));
+          script.src = url.href;
+          script.async = true;
+          script.referrerPolicy = 'no-referrer';
+          document.head.append(script);
+          timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('Waktu pemuatan spreadsheet habis.'));
+          }, JSONP_TIMEOUT);
+        });
+      }
+
+      async function loadProtectedPortalData(apiUrl, pin) {
+        try {
+          return await loadPostWithRetry(1);
+        } catch (e) {
+          const allow = safeText(jsonpFallbackMeta && jsonpFallbackMeta.content, 'true').toLowerCase() !== 'false';
+          if (!allow) throw e;
+          return loadJsonp(apiUrl, pin);
+        }
+      }
+
+      // ============================================================
+      //  PAGE START LOADER (Urutan Bertahap)
+      // ============================================================
+      function clearAllLoaderTimers() {
+        stageTimers.forEach((id) => clearTimeout(id));
+        closeTimers.forEach((id) => clearTimeout(id));
+        stageTimers = [];
+        closeTimers = [];
+      }
+
+      function setPageLoaderProgress(value, message) {
+        pageLoaderProgress = Math.max(pageLoaderProgress, Math.min(100, Number(value) || 0));
+        if (pageLoaderBar) pageLoaderBar.style.width = `${pageLoaderProgress}%`;
+        if (pageLoaderPercent) pageLoaderPercent.textContent = `${Math.round(pageLoaderProgress)}%`;
+        if (message && pageLoaderSub) pageLoaderSub.textContent = message;
+      }
+
+      function startPageLoaderProgress() {
+        if (!pageLoader || pageLoader.hidden) return;
+        clearAllLoaderTimers();
+        loaderFinished = false;
+        pageLoaderProgress = 0;
+
+        setPageLoaderProgress(7, 'Menyiapkan layanan digital untuk Anda...');
+
+        stageTimers.push(setTimeout(() => {
+          if (!loaderFinished) setPageLoaderProgress(28, 'Memuat komponen DB EduCore...');
+        }, 140));
+
+        stageTimers.push(setTimeout(() => {
+          if (!loaderFinished) setPageLoaderProgress(56, 'Menghubungkan ke basis data terpadu...');
+        }, 340));
+
+        stageTimers.push(setTimeout(() => {
+          if (!loaderFinished) setPageLoaderProgress(82, 'Menyiapkan halaman portal & akademik...');
+        }, 560));
+      }
+
+      function hidePageLoader() {
+        if (loaderFinished || !pageLoader || pageLoader.hidden || pageLoader.classList.contains('is-hidden')) return;
+        loaderFinished = true;
+        stageTimers.forEach((id) => clearTimeout(id));
+
+        const elapsed = performance.now() - pageLoaderStartedAt;
+        const delay = Math.max(0, 520 - elapsed);
+        closeTimers.push(setTimeout(() => {
+          setPageLoaderProgress(100, 'Portal Resmi siap diakses.');
+          closeTimers.push(setTimeout(() => {
+            pageLoader.classList.add('is-hidden');
+            pageLoader.setAttribute('aria-hidden', 'true');
+            closeTimers.push(setTimeout(() => {
+              if (pageLoader.classList.contains('is-hidden')) {
+                setVisible(pageLoader, false);
+              }
+            }, 520));
+          }, 180));
+        }, delay));
+      }
+
+      startPageLoaderProgress();
+
+      // ============================================================
+      //  RENDER SERVICES LIST (DENGAN FILTER PENCARIAN CEPAT)
+      // ============================================================
+      function renderServicesList(links) {
+        const validLinks = (Array.isArray(links) ? links : []).filter(l => {
+          const hasSubs = Array.isArray(l.subLinks) && l.subLinks.some(s => safeUrl(s.url) && safeText(s.title));
+          return safeText(l.title) && (safeUrl(l.url) || hasSubs);
+        });
+
+        const q = currentSearchQuery.trim().toLowerCase();
+        const filteredLinks = !q
+          ? validLinks
+          : validLinks.filter(l => {
+              const matchMain =
+                safeText(l.title).toLowerCase().includes(q) ||
+                safeText(l.description).toLowerCase().includes(q) ||
+                safeText(l.badge).toLowerCase().includes(q);
+              const matchSub =
+                Array.isArray(l.subLinks) &&
+                l.subLinks.some(
+                  s =>
+                    safeText(s.title).toLowerCase().includes(q) ||
+                    safeText(s.description).toLowerCase().includes(q) ||
+                    safeText(s.badge).toLowerCase().includes(q)
+                );
+              return matchMain || matchSub;
+            });
+
+        serviceCount.textContent = q
+          ? `${filteredLinks.length} / ${validLinks.length} layanan`
+          : `${validLinks.length} layanan`;
+        linkGrid.replaceChildren();
+
+        if (!filteredLinks.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = q
+            ? `Tidak ditemukan layanan untuk kata kunci "${currentSearchQuery}".`
+            : 'Belum ada layanan yang tersedia.';
+          linkGrid.append(empty);
+          return;
+        }
+
+        filteredLinks.forEach((l) => {
+          const subItems = Array.isArray(l.subLinks)
+            ? l.subLinks.filter(s => safeUrl(s.url) && safeText(s.title))
+            : [];
+          const hasSubLinks = subItems.length > 0;
+
+          const groupWrap = document.createElement('div');
+          groupWrap.className = hasSubLinks ? 'link-group' : 'link-group is-interactive';
+
+          const card = document.createElement(hasSubLinks ? 'div' : 'button');
+          if (!hasSubLinks) {
+            card.type = 'button';
+            card.className = 'link-card';
+            card.setAttribute('aria-label', `${safeText(l.title)}${l.description ? ` — ${safeText(l.description)}` : ''}`);
+            card.addEventListener('click', () => navigateServiceItem(l, 0));
+          } else {
+            card.className = 'link-card is-static-header';
+          }
+
+          const iconWrap = document.createElement('span');
+          iconWrap.className = 'link-icon';
+          iconWrap.setAttribute('aria-hidden', 'true');
+          iconWrap.append(createIconElement(l.icon || 'link'));
+
+          const content = document.createElement('span');
+          content.className = 'link-content';
+          const title = document.createElement('div');
+          title.className = 'link-title';
+          title.textContent = safeText(l.title);
+          content.append(title);
+          if (l.description) {
+            const desc = document.createElement('div');
+            desc.className = 'link-desc';
+            desc.textContent = safeText(l.description);
+            content.append(desc);
+          }
+
+          card.append(iconWrap, content);
+
+          if (l.badge || hasSubLinks) {
+            const badge = document.createElement('span');
+            badge.className = 'link-badge';
+            badge.textContent = safeText(l.badge || `${subItems.length} Layanan`).slice(0, 14);
+            card.append(badge);
+          }
+
+          if (!hasSubLinks) {
+            const arrow = document.createElement('span');
+            arrow.className = 'link-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.append(createArrowElement());
+            card.append(arrow);
+          }
+
+          groupWrap.append(card);
+
+          if (hasSubLinks) {
+            const subBar = document.createElement('div');
+            subBar.className = 'sublink-bar';
+
+            subItems.forEach((sub, sIdx) => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'sublink-chip';
+              const spanText = document.createElement('span');
+              spanText.textContent = safeText(sub.title);
+              chip.append(spanText, createArrowElement());
+              chip.addEventListener('click', () => {
+                openInFullscreenIframe(l, sIdx);
+              });
+              subBar.append(chip);
+            });
+
+            groupWrap.append(subBar);
+          }
+
+          linkGrid.append(groupWrap);
+        });
+      }
+
+      // ============================================================
+      //  RENDER MAIN PORTAL
+      // ============================================================
+      function render(data, source) {
+        if (!data || typeof data !== 'object') throw new Error('Format data tidak valid.');
+        portalData = data;
+        const school = data.school || {};
+        const theme = data.theme || {};
+
+        const rawPrimary = validHex(theme.primary, '#0369a1');
+        const primary = rawPrimary.toLowerCase() === '#1764e8' ? '#0369a1' : rawPrimary;
+        const primaryDark = validHex(theme.primaryStrong, '#0c4a6e');
+        root.style.setProperty('--primary', primary);
+        root.style.setProperty('--primary-rgb', hexToRgbString(primary));
+        root.style.setProperty('--primary-dark', primaryDark);
+        root.style.setProperty('--primary-dark-rgb', hexToRgbString(primaryDark));
+
+        if (theme.showToggle === false) setVisible(themeBtn, false);
+
+        const savedTheme = storage ? storage.getItem('school-portal-theme') : null;
+        if (!savedTheme) {
+          const mode = ['light', 'dark', 'system'].includes(theme.defaultMode) ? theme.defaultMode : 'system';
+          root.dataset.theme = mode === 'system'
+            ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : mode;
+        }
+        syncThemeUI();
+
+        const logoUrl = safeUrl(school.logoUrl);
+        avatarContent.replaceChildren();
+        if (logoUrl) {
+          const img = document.createElement('img');
+          img.alt = `Logo ${safeText(school.name, 'sekolah')}`;
+          img.className = 'h-full w-full object-cover';
+          img.decoding = 'async';
+          img.referrerPolicy = 'no-referrer';
+          img.src = logoUrl;
+          img.onerror = () => renderFallbackAvatar(avatarContent);
+          avatarContent.append(img);
+        } else {
+          renderFallbackAvatar(avatarContent);
+        }
+
+        verifiedBadge.dataset.visible = school.verified !== false ? 'true' : 'false';
+
+        const name = safeText(school.name, 'SMAS PGRI TAKOKAK');
+        const npsn = safeText(school.npsn, '20252048');
+        document.title = `${name} | DB EduCore Portal`;
+        schoolName.textContent = name;
+        schoolHandle.textContent = safeText(school.handle, '@smaspgritakokak');
+        schoolBio.textContent = safeText(school.description, 'Akses cepat seluruh layanan digital satuan pendidikan dalam satu halaman.');
+        statusLabel.textContent = safeText(school.statusText, 'Terakreditasi A');
+        npsnLabel.textContent = school.npsn ? `NPSN ${npsn}` : 'Portal Resmi';
+
+        if (loaderSchoolName) loaderSchoolName.textContent = name;
+        if (loaderNpsn) loaderNpsn.textContent = npsn;
+
+        const fav = safeUrl(school.faviconUrl || school.logoUrl);
+        if (fav) document.getElementById('dynamicFavicon').href = fav;
+
+        // Announcements
+        const anns = Array.isArray(data.announcements) ? data.announcements : [];
+        const validAnns = anns.filter(a => safeUrl(a.url) && safeText(a.title));
+        setVisible(announcementSection, validAnns.length > 0);
+        announcementCount.textContent = validAnns.length > 0 ? `${validAnns.length} info` : '';
+        announcementList.replaceChildren();
+        validAnns.forEach(a => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'announcement-card';
+          card.addEventListener('click', () => navigateServiceItem(a, 0));
+
+          if (a.badge) {
+            const label = document.createElement('span');
+            label.className = 'label';
+            label.textContent = safeText(a.badge).slice(0, 18);
+            card.append(label);
+          }
+          const title = document.createElement('div');
+          title.className = 'title';
+          title.textContent = safeText(a.title, 'Pengumuman');
+          card.append(title);
+          if (a.body) {
+            const desc = document.createElement('div');
+            desc.className = 'desc';
+            desc.textContent = safeText(a.body);
+            card.append(desc);
+          }
+          announcementList.append(card);
+        });
+
+        // Services & Sub-Services
+        renderServicesList(data.links);
+
+        // Contacts
+        const contacts = data.contacts || {};
+        const whatsapp = String(contacts.whatsapp || '').replace(/\D/g, '');
+        const email = safeText(contacts.email);
+        const mapsUrl = safeUrl(contacts.mapsUrl || (contacts.address ? `https://maps.google.com/?q=${encodeURIComponent(contacts.address)}` : ''));
+
+        contactGrid.replaceChildren();
+        if (whatsapp) contactGrid.append(createContactBtn(`https://wa.me/${whatsapp}`, 'WhatsApp', 'whatsapp'));
+        if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) contactGrid.append(createContactBtn(`mailto:${email}`, 'Email', 'mail'));
+        if (mapsUrl) contactGrid.append(createContactBtn(mapsUrl, 'Lokasi', 'map'));
+
+        // Socials
+        const socials = Array.isArray(data.socials) ? data.socials : [];
+        socialRow.replaceChildren();
+        socials.forEach(s => {
+          const url = safeUrl(s.url);
+          const labelText = safeText(s.label);
+          if (!url || !labelText) return;
+          const link = document.createElement('a');
+          link.className = 'social-link';
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.append(createIconElement(s.icon || s.platform));
+          const span = document.createElement('span');
+          span.textContent = labelText;
+          link.append(span);
+          socialRow.append(link);
+        });
+
+        footerText.textContent = safeText(data.footer && data.footer.text, `Portal resmi layanan digital ${name}.`);
+        const generated = data.generatedAt ? new Date(data.generatedAt) : null;
+        footerTime.textContent = generated && !Number.isNaN(generated.getTime())
+          ? `Diperbarui ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(generated)}`
+          : '';
+
+        if (source === 'live') setStatus('live', 'Aktif');
+        else if (source === 'cache') setStatus('cache', 'Data Tersimpan');
+        else setStatus('loading', 'Mode Pratinjau');
+      }
+
+      function renderFallbackAvatar(container) {
+        const tpl = document.createElement('template');
+        tpl.innerHTML = `<svg class="h-10 w-10" viewBox="0 0 64 64" fill="none"><path d="M10 25 32 13l22 12-22 12L10 25Z" fill="currentColor" opacity=".96"/><path d="M18 34v12c8 6 20 6 28 0V34l-14 8-14-8Z" fill="currentColor" opacity=".76"/><path d="M53 27v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
+        container.replaceChildren(tpl.content.firstElementChild);
+      }
+
+      function createContactBtn(href, label, iconName) {
+        const btn = document.createElement('a');
+        btn.className = 'contact-btn';
+        btn.href = href;
+        if (/^https?:/i.test(href)) {
+          btn.target = '_blank';
+          btn.rel = 'noopener noreferrer';
+        }
+        btn.setAttribute('aria-label', label);
+        btn.append(createIconElement(iconName));
+        const span = document.createElement('span');
+        span.textContent = label;
+        btn.append(span);
+        return btn;
+      }
+
+      function syncThemeUI() {
+        const dark = root.dataset.theme === 'dark';
+        themeBtn.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+        themeBtn.setAttribute('title', dark ? 'Mode terang' : 'Mode gelap');
+        metaTheme.setAttribute('content', dark ? '#090d16' : '#f8fafc');
+      }
+
+      // ============================================================
+      //  PENCARIAN CEPAT LAYANAN
+      // ============================================================
+      if (serviceSearchInput) {
+        serviceSearchInput.addEventListener('input', () => {
+          currentSearchQuery = serviceSearchInput.value || '';
+          setVisible(serviceSearchClear, Boolean(currentSearchQuery.trim()));
+          renderServicesList(portalData.links);
+        });
+      }
+
+      if (serviceSearchClear) {
+        serviceSearchClear.addEventListener('click', () => {
+          currentSearchQuery = '';
+          if (serviceSearchInput) {
+            serviceSearchInput.value = '';
+            serviceSearchInput.focus();
+          }
+          setVisible(serviceSearchClear, false);
+          renderServicesList(portalData.links);
+        });
+      }
+
+      // ============================================================
+      //  ADMIN SPA CONTROLLER
+      // ============================================================
+      function openAdminModal() {
+        setVisible(adminModal, true);
+        document.body.classList.add('lock-scroll');
+        if (adminSession.authToken && adminSession.dashboard) {
+          setVisible(adminLoginView, false);
+          setVisible(adminDashboardView, true);
+          setVisible(adminLogoutBtn, true);
+          renderAdminDashboard(adminSession.dashboard);
+        } else {
+          setVisible(adminLoginView, true);
+          setVisible(adminDashboardView, false);
+          setVisible(adminLogoutBtn, false);
+          adminKeyInput.focus();
+        }
+      }
+
+      function closeAdminModal() {
+        setVisible(adminModal, false);
+        if (fsViewer.hidden) document.body.classList.remove('lock-scroll');
+      }
+
+      adminOpenBtn.addEventListener('click', openAdminModal);
+      adminCloseBtn.addEventListener('click', closeAdminModal);
+
+      document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-admin-tab');
+          document.querySelectorAll('[data-admin-tab]').forEach(b => {
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          setVisible('adminTabLinks', target === 'links');
+          setVisible('adminTabAnnouncements', target === 'announcements');
+          setVisible('adminTabSettings', target === 'settings');
+          setVisible('adminTabSocials', target === 'socials');
+        });
+      });
+
+      adminLoginForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const keyVal = adminKeyInput.value.trim();
+        if (!keyVal) return;
+        const submitBtn = document.getElementById('adminLoginSubmitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Memverifikasi...';
+        try {
+          const res = await callApiPost({
+            action: 'admin.login',
+            adminKey: keyVal
+          }, 30000);
+          adminSession.authToken = res.authToken;
+          adminSession.csrfToken = res.csrfToken;
+          adminSession.dashboard = res.dashboard;
+          adminKeyInput.value = '';
+          setVisible(adminLoginView, false);
+          setVisible(adminDashboardView, true);
+          setVisible(adminLogoutBtn, true);
+          renderAdminDashboard(res.dashboard);
+          showToast('Berhasil masuk ke Panel Admin SPA.');
+        } catch (err) {
+          showToast(err.message || 'Gagal masuk ke Panel Admin.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Masuk ke Panel Admin';
+        }
+      });
+
+      if (adminLogoutBtn) {
+        adminLogoutBtn.addEventListener('click', () => {
+          adminSession = { authToken: '', csrfToken: '', dashboard: null };
+          setVisible(adminLoginView, true);
+          setVisible(adminDashboardView, false);
+          setVisible(adminLogoutBtn, false);
+          showToast('Sesi Admin telah diakhiri.');
+        });
+      }
+
+      async function executeAdminMutation(action, payload, maxRetries = 2) {
+        const idempotencyKey = newIdempotencyKey();
+        let lastErr;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const res = await callApiPost({
+              action,
+              authToken: adminSession.authToken,
+              csrfToken: adminSession.csrfToken,
+              idempotencyKey,
+              payload
+            }, 18000);
+            if (res.portal) {
+              render(res.portal, 'live');
+              saveCache(res.portal);
+            }
+            if (res.dashboard) {
+              adminSession.dashboard = res.dashboard;
+              renderAdminDashboard(res.dashboard);
+            }
+            return res;
+          } catch (err) {
+            lastErr = err;
+            const retryable = err && (err.code === 'LOCK_TIMEOUT' || /HTTP 5\d\d|abort|network/i.test(err.message || ''));
+            if (!retryable || attempt >= maxRetries) throw err;
+            const backoffMs = Math.min(900 * Math.pow(2, attempt) + Math.floor(Math.random() * 350), 5000);
+            await new Promise(r => setTimeout(r, backoffMs));
+          }
+        }
+        throw lastErr;
+      }
+
+      function renderAdminDashboard(dash) {
+        if (!dash) return;
+
+        const linksList = document.getElementById('adminLinksList');
+        linksList.replaceChildren();
+        (dash.links || []).forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'admin-row';
+
+          const info = document.createElement('div');
+          info.className = 'admin-row-info';
+          const t = document.createElement('div');
+          t.className = 'admin-row-title';
+          t.textContent = `${item.judul} (${item.id}) ${item.aktif ? '• Aktif' : '• Nonaktif'}`;
+          const s = document.createElement('div');
+          s.className = 'admin-row-sub';
+          s.textContent = `Mode: ${item.target} | Urutan: ${item.urutan} | ${item.url || 'Sub-layanan'}`;
+          info.append(t, s);
+
+          const actions = document.createElement('div');
+          actions.className = 'admin-row-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-secondary';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => populateLinkForm(item));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger';
+          delBtn.textContent = 'Hapus';
+          delBtn.addEventListener('click', async () => {
+            try {
+              const confirmed = await askConfirm(`Hapus layanan "${item.judul}" secara permanen?`);
+              if (!confirmed) return;
+              await executeAdminMutation('admin.link.delete', { id: item.id });
+              showToast(`Layanan "${item.judul}" dihapus.`);
+            } catch (err) {
+              showToast(err.message);
+            }
+          });
+
+          actions.append(editBtn, delBtn);
+          row.append(info, actions);
+          linksList.append(row);
+        });
+
+        const annList = document.getElementById('adminAnnList');
+        annList.replaceChildren();
+        (dash.announcements || []).forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'admin-row';
+          const info = document.createElement('div');
+          info.className = 'admin-row-info';
+          const t = document.createElement('div');
+          t.className = 'admin-row-title';
+          t.textContent = `${item.judul} (${item.id}) ${item.aktif ? '• Aktif' : '• Nonaktif'}`;
+          const s = document.createElement('div');
+          s.className = 'admin-row-sub';
+          s.textContent = `${item.mulai || '-'} s.d. ${item.selesai || '-'} | ${item.url}`;
+          info.append(t, s);
+
+          const actions = document.createElement('div');
+          actions.className = 'admin-row-actions';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-secondary';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => populateAnnForm(item));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger';
+          delBtn.textContent = 'Hapus';
+          delBtn.addEventListener('click', async () => {
+            try {
+              const confirmed = await askConfirm(`Hapus pengumuman "${item.judul}" secara permanen?`);
+              if (!confirmed) return;
+              await executeAdminMutation('admin.announcement.delete', { id: item.id });
+              showToast(`Pengumuman "${item.judul}" dihapus.`);
+            } catch (err) {
+              showToast(err.message);
+            }
+          });
+          actions.append(editBtn, delBtn);
+          row.append(info, actions);
+          annList.append(row);
+        });
+
+        const st = dash.settings || {};
+        document.getElementById('sfName').value = safeText(st.school_name, 'SMAS PGRI TAKOKAK');
+        document.getElementById('sfHandle').value = safeText(st.school_handle, '@smaspgritakokak');
+        document.getElementById('sfNpsn').value = safeText(st.npsn, '20252048');
+        document.getElementById('sfStatus').value = safeText(st.status_text, 'Terakreditasi A');
+        document.getElementById('sfDesc').value = safeText(st.school_description, '');
+        document.getElementById('sfLogo').value = safeText(st.logo_url, '');
+        document.getElementById('sfPrimary').value = safeText(st.primary_color, '#0369a1');
+        document.getElementById('sfWhatsapp').value = safeText(st.whatsapp, '');
+        document.getElementById('sfEmail').value = safeText(st.email, '');
+        document.getElementById('sfAddress').value = safeText(st.address, '');
+        document.getElementById('sfFooter').value = safeText(st.footer_text, '');
+
+        const socList = document.getElementById('adminSocialsList');
+        socList.replaceChildren();
+        (dash.socials || []).forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'admin-row';
+          const info = document.createElement('div');
+          info.className = 'admin-row-info';
+          const t = document.createElement('div');
+          t.className = 'admin-row-title';
+          t.textContent = `${item.label} (${item.platform}) ${item.aktif ? '• Aktif' : '• Nonaktif'}`;
+          const s = document.createElement('div');
+          s.className = 'admin-row-sub';
+          s.textContent = item.url;
+          info.append(t, s);
+
+          const actions = document.createElement('div');
+          actions.className = 'admin-row-actions';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-secondary';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => {
+            document.getElementById('socPlatform').value = item.platform;
+            document.getElementById('socLabel').value = item.label;
+            document.getElementById('socUrl').value = item.url;
+            document.getElementById('socOrder').value = item.urutan;
+            document.getElementById('socActive').value = String(item.aktif);
+          });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger';
+          delBtn.textContent = 'Hapus';
+          delBtn.addEventListener('click', async () => {
+            try {
+              const confirmed = await askConfirm(`Hapus sosial media "${item.label}" secara permanen?`);
+              if (!confirmed) return;
+              await executeAdminMutation('admin.social.delete', { platform: item.platform });
+              showToast(`Sosial media "${item.label}" dihapus.`);
+            } catch (err) {
+              showToast(err.message);
+            }
+          });
+          actions.append(editBtn, delBtn);
+          row.append(info, actions);
+          socList.append(row);
+        });
+      }
+
+      function populateLinkForm(item) {
+        document.getElementById('lfId').value = item.id || '';
+        document.getElementById('lfTitle').value = item.judul || '';
+        document.getElementById('lfDesc').value = item.deskripsi || '';
+        document.getElementById('lfUrl').value = item.url || '';
+        document.getElementById('lfIcon').value = item.ikon || 'link';
+        document.getElementById('lfTarget').value = item.target || 'iframe';
+        document.getElementById('lfBadge').value = item.badge || '';
+        document.getElementById('lfOrder').value = item.urutan ?? 1;
+        document.getElementById('lfParent').value = item.induk || '';
+        document.getElementById('lfActive').value = String(item.aktif !== false);
+        document.getElementById('lfSubLinks').value = item.sub_tautan || '';
+      }
+
+      function populateAnnForm(item) {
+        document.getElementById('afId').value = item.id || '';
+        document.getElementById('afTitle').value = item.judul || '';
+        document.getElementById('afBody').value = item.isi || '';
+        document.getElementById('afUrl').value = item.url || '';
+        document.getElementById('afBadge').value = item.badge || 'Penting';
+        document.getElementById('afPriority').value = item.prioritas ?? 1;
+        document.getElementById('afStart').value = item.mulai || '';
+        document.getElementById('afEnd').value = item.selesai || '';
+        document.getElementById('afTarget').value = item.target || 'iframe';
+        document.getElementById('afActive').value = String(item.aktif !== false);
+      }
+
+      document.getElementById('btnNewLink').addEventListener('click', () => {
+        populateLinkForm({ id: 'layanan-' + Date.now().toString(36).slice(-4), target: 'iframe', urutan: 10, aktif: true });
+      });
+
+      document.getElementById('btnNewAnn').addEventListener('click', () => {
+        populateAnnForm({ id: 'info-' + Date.now().toString(36).slice(-4), badge: 'Penting', prioritas: 1, target: 'iframe', aktif: true });
+      });
+
+      document.getElementById('adminLinkForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          await executeAdminMutation('admin.link.save', {
+            id: document.getElementById('lfId').value.trim(),
+            judul: document.getElementById('lfTitle').value.trim(),
+            deskripsi: document.getElementById('lfDesc').value.trim(),
+            url: document.getElementById('lfUrl').value.trim(),
+            ikon: document.getElementById('lfIcon').value,
+            target: document.getElementById('lfTarget').value,
+            badge: document.getElementById('lfBadge').value.trim(),
+            urutan: Number(document.getElementById('lfOrder').value || 10),
+            induk: document.getElementById('lfParent').value.trim(),
+            aktif: document.getElementById('lfActive').value === 'true',
+            sub_tautan: document.getElementById('lfSubLinks').value.trim()
+          });
+          showToast('Layanan berhasil disimpan & dipublikasikan.');
+        } catch (err) {
+          showToast(err.message || 'Gagal menyimpan layanan.');
+        }
+      });
+
+      document.getElementById('adminAnnForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          await executeAdminMutation('admin.announcement.save', {
+            id: document.getElementById('afId').value.trim(),
+            judul: document.getElementById('afTitle').value.trim(),
+            isi: document.getElementById('afBody').value.trim(),
+            url: document.getElementById('afUrl').value.trim(),
+            badge: document.getElementById('afBadge').value.trim(),
+            prioritas: Number(document.getElementById('afPriority').value || 1),
+            mulai: document.getElementById('afStart').value,
+            selesai: document.getElementById('afEnd').value,
+            target: document.getElementById('afTarget').value,
+            aktif: document.getElementById('afActive').value === 'true'
+          });
+          showToast('Pengumuman berhasil disimpan.');
+        } catch (err) {
+          showToast(err.message || 'Gagal menyimpan pengumuman.');
+        }
+      });
+
+      document.getElementById('adminSettingsForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          await executeAdminMutation('admin.settings.save', {
+            school_name: document.getElementById('sfName').value.trim(),
+            school_handle: document.getElementById('sfHandle').value.trim(),
+            npsn: document.getElementById('sfNpsn').value.trim(),
+            status_text: document.getElementById('sfStatus').value.trim(),
+            school_description: document.getElementById('sfDesc').value.trim(),
+            logo_url: document.getElementById('sfLogo').value.trim(),
+            primary_color: document.getElementById('sfPrimary').value.trim(),
+            whatsapp: document.getElementById('sfWhatsapp').value.trim(),
+            email: document.getElementById('sfEmail').value.trim(),
+            address: document.getElementById('sfAddress').value.trim(),
+            footer_text: document.getElementById('sfFooter').value.trim()
+          });
+          showToast('Pengaturan sekolah & tema berhasil diperbarui.');
+        } catch (err) {
+          showToast(err.message || 'Gagal menyimpan pengaturan.');
+        }
+      });
+
+      document.getElementById('adminSocialForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          await executeAdminMutation('admin.social.save', {
+            platform: document.getElementById('socPlatform').value.trim(),
+            label: document.getElementById('socLabel').value.trim(),
+            url: document.getElementById('socUrl').value.trim(),
+            urutan: Number(document.getElementById('socOrder').value || 1),
+            aktif: document.getElementById('socActive').value === 'true'
+          });
+          showToast('Sosial media berhasil disimpan.');
+        } catch (err) {
+          showToast(err.message || 'Gagal menyimpan sosial media.');
+        }
+      });
+
+      document.getElementById('btnClearServerCache').addEventListener('click', async () => {
+        try {
+          await executeAdminMutation('admin.cache.clear', {});
+          showToast('Cache GZIP server berhasil dibersihkan.');
+        } catch (err) {
+          showToast(err.message || 'Gagal membersihkan cache.');
+        }
+      });
+
+      // ============================================================
+      //  INIT & EVENT LISTENERS
+      // ============================================================
+      async function init() {
+        try {
+          if (hasGasRpc()) {
+            setStatus('loading', 'Memuat...');
+            try {
+              const data = await callGasRpc({ action: 'portal.read' });
+              render(data, 'live');
+              saveCache(data);
+            } catch (_) {
+              const cache = loadCache();
+              render(cache || FALLBACK_DATA, cache ? 'cache' : 'demo');
+            }
+            return;
+          }
+
+          const apiUrl = configuredApiUrl();
+          if (!apiUrl) {
+            render(FALLBACK_DATA, 'demo');
+            return;
+          }
+
+          const pin = configuredPortalPin();
+          const cache = loadCache();
+          if (cache) render(cache, 'cache');
+
+          if (!pin) {
+            if (!cache) render(FALLBACK_DATA, 'demo');
+            setStatus('error', 'PIN tidak dikonfigurasi');
+            showToast('Jalankan generatePortalPin() lalu isi meta portal-pin.');
+            return;
+          }
+
+          try {
+            setStatus('loading', 'Memuat...');
+            const data = await loadProtectedPortalData(apiUrl, pin);
+            render(data, 'live');
+            saveCache(data);
+          } catch (_) {
+            if (cache) {
+              render(cache, 'cache');
+              showToast('Koneksi gagal. Memakai data terakhir.');
+            } else {
+              render(FALLBACK_DATA, 'demo');
+              setStatus('error', 'Mode Pratinjau');
+              showToast('Menampilkan data pratinjau portal.');
+            }
+          }
+        } finally {
+          hidePageLoader();
+        }
+      }
+
+      themeBtn.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        if (storage) {
+          try { storage.setItem('school-portal-theme', next); } catch (_) {}
+        }
+        syncThemeUI();
+      });
+
+      shareBtn.addEventListener('click', async () => {
+        const data = {
+          title: document.title,
+          text: safeText(portalData.school && portalData.school.description, 'Portal layanan digital sekolah'),
+          url: location.href.split('?')[0]
+        };
+        try {
+          if (navigator.share) {
+            await navigator.share(data);
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(data.url);
+            showToast('Tautan portal telah disalin.');
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = data.url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Tautan portal telah disalin.');
+          }
+        } catch (e) {
+          if (e && e.name !== 'AbortError') showToast('Tautan belum dapat dibagikan.');
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!confirmModal.hidden) confirmCancelBtn.click();
+          else if (!fsPopover.hidden) { setVisible(fsPopover, false); if (fsMenuToggleBtn) fsMenuToggleBtn.setAttribute('aria-expanded', 'false'); }
+          else if (!fsViewer.hidden) closeFullscreenIframe();
+          else if (!adminModal.hidden) closeAdminModal();
+        }
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
